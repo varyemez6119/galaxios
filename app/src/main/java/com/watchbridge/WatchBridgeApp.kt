@@ -40,34 +40,34 @@ class WatchBridgeApp : Application() {
             getString(R.string.notification_channel_service),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps BLE connection alive"
+            description = "BLE bağlantısını açık tutar"
             setShowBadge(false)
         }
 
         val alerts = NotificationChannel(
             CONNECTION_ALERTS_CHANNEL_ID,
-            "Connection alerts",
+            "Bağlantı uyarıları",
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Problems that stop phone notifications, like Bluetooth being off"
+            description = "Telefon bildirimlerini durduran sorunlar (ör. Bluetooth kapalı)"
             setShowBadge(false)
         }
 
         val media = NotificationChannel(
             MEDIA_CHANNEL_ID,
-            "Now playing",
+            "Şimdi çalıyor",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Music playing on your phone, with playback controls"
+            description = "Telefonunda çalan müzik ve kontrolleri"
             setShowBadge(false)
         }
 
         val phoneBattery = NotificationChannel(
             PHONE_BATTERY_CHANNEL_ID,
-            "Phone battery",
+            "Telefon pili",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alert when the phone's battery runs low"
+            description = "Telefonun pili azalınca uyarır"
             setShowBadge(false)
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 200, 100, 200)
@@ -75,10 +75,10 @@ class WatchBridgeApp : Application() {
 
         val restTimer = NotificationChannel(
             REST_TIMER_CHANNEL_ID,
-            "Rest timer",
+            "Dinlenme sayacı",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Rest timer finished"
+            description = "Dinlenme sayacı bitti"
             setShowBadge(false)
             enableVibration(true)
             // Long, insistent: has to be felt mid-workout with the arm in motion
@@ -87,10 +87,10 @@ class WatchBridgeApp : Application() {
 
         val leftBehind = NotificationChannel(
             LEFT_BEHIND_CHANNEL_ID,
-            "iPhone left behind",
+            "iPhone geride kaldı",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "When the iPhone stays out of reach"
+            description = "iPhone menzil dışında kalınca"
             setShowBadge(false)
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 300, 150, 300)
@@ -99,10 +99,10 @@ class WatchBridgeApp : Application() {
         // Silent: WatchRinger plays the sound and vibrates itself
         val findWatch = NotificationChannel(
             FIND_WATCH_CHANNEL_ID,
-            "Find my watch",
+            "Saatimi bul",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "When the iPhone is looking for the watch"
+            description = "iPhone saati ararken"
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)

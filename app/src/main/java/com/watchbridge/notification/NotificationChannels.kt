@@ -52,23 +52,23 @@ object NotificationChannels {
     private class ChannelSpec(val id: String, val name: String, val description: String)
 
     private val CALL_CHANNELS = listOf(
-        ChannelSpec(CHANNEL_INCOMING_CALL, "Incoming Calls", "Phone incoming call alerts"),
-        ChannelSpec(CHANNEL_ACTIVE_CALL, "Active Calls", "Active call controls")
+        ChannelSpec(CHANNEL_INCOMING_CALL, "Gelen Aramalar", "Telefona gelen arama uyarıları"),
+        ChannelSpec(CHANNEL_ACTIVE_CALL, "Aktif Aramalar", "Aktif arama kontrolleri")
     )
 
     /** Channels that follow the "Vibration" setting. */
     private val ALERT_CHANNELS = listOf(
-        ChannelSpec(CHANNEL_MISSED_CALL, "Missed Calls", "Phone missed call alerts"),
-        ChannelSpec(CHANNEL_VOICEMAIL, "Voicemail", "Phone voicemail notifications"),
-        ChannelSpec(CHANNEL_SOCIAL, "Social", "Messages, social media notifications"),
-        ChannelSpec(CHANNEL_SCHEDULE, "Schedule", "Calendar and reminder notifications"),
-        ChannelSpec(CHANNEL_EMAIL, "Email", "Email notifications"),
-        ChannelSpec(CHANNEL_NEWS, "News", "News notifications"),
-        ChannelSpec(CHANNEL_HEALTH, "Health & Fitness", "Health and fitness notifications"),
-        ChannelSpec(CHANNEL_BUSINESS, "Business & Finance", "Business and finance notifications"),
-        ChannelSpec(CHANNEL_LOCATION, "Location", "Location-based notifications"),
-        ChannelSpec(CHANNEL_ENTERTAINMENT, "Entertainment", "Entertainment notifications"),
-        ChannelSpec(CHANNEL_OTHER, "Other", "Other phone notifications")
+        ChannelSpec(CHANNEL_MISSED_CALL, "Cevapsız Aramalar", "Cevapsız arama uyarıları"),
+        ChannelSpec(CHANNEL_VOICEMAIL, "Sesli Mesaj", "Sesli mesaj bildirimleri"),
+        ChannelSpec(CHANNEL_SOCIAL, "Sosyal", "Mesaj ve sosyal medya bildirimleri"),
+        ChannelSpec(CHANNEL_SCHEDULE, "Takvim", "Takvim ve anımsatıcı bildirimleri"),
+        ChannelSpec(CHANNEL_EMAIL, "E-posta", "E-posta bildirimleri"),
+        ChannelSpec(CHANNEL_NEWS, "Haberler", "Haber bildirimleri"),
+        ChannelSpec(CHANNEL_HEALTH, "Sağlık ve Fitness", "Sağlık ve fitness bildirimleri"),
+        ChannelSpec(CHANNEL_BUSINESS, "İş ve Finans", "İş ve finans bildirimleri"),
+        ChannelSpec(CHANNEL_LOCATION, "Konum", "Konuma dayalı bildirimler"),
+        ChannelSpec(CHANNEL_ENTERTAINMENT, "Eğlence", "Eğlence bildirimleri"),
+        ChannelSpec(CHANNEL_OTHER, "Diğer", "Diğer telefon bildirimleri")
     )
 
     fun createAll(context: Context, vibrate: Boolean) {

@@ -4,7 +4,7 @@ import SwiftUI
 /// One kind of data over a day, a week or a month.
 struct MetricView: View {
     enum Period: String, CaseIterable, Identifiable {
-        case day = "D", week = "W", month = "M"
+        case day = "G", week = "H", month = "A"
         var id: Self { self }
     }
 
@@ -26,7 +26,7 @@ struct MetricView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
-                    Picker("Period", selection: $period) {
+                    Picker("Dönem", selection: $period) {
                         // A night is one block: hours of one day say nothing about it
                         ForEach(Period.allCases.filter { metric != .sleep || $0 != .day }) { Text($0.rawValue) }
                     }
@@ -44,7 +44,7 @@ struct MetricView: View {
                 .padding(.vertical, 8)
             } footer: {
                 if metric == .energy {
-                    Text("Everything you burned, including at rest. It isn't saved to Apple Health, which keeps active and resting energy apart.")
+                    Text("Dinlenirken dahil yaktığın her şey. Aktif ve dinlenme enerjisini ayrı tutan Apple Sağlık'a kaydedilmez.")
                 }
             }
             trends
@@ -58,12 +58,12 @@ struct MetricView: View {
         let recent = link.archive.weeklyAverage(metric, ago: 1), before = link.archive.weeklyAverage(metric, ago: 8)
         if let recent {
             Section {
-                LabeledContent(metric == .heartRate ? "Resting Rate, Last 7 Days" : "Last 7 Days", value: text(recent))
+                LabeledContent(metric == .heartRate ? "Dinlenme Nabzı, Son 7 Gün" : "Son 7 Gün", value: text(recent))
                 if let before {
-                    LabeledContent("7 Days Before", value: text(before))
+                    LabeledContent("Önceki 7 Gün", value: text(before))
                     if before > 0 {
                         let change = (recent - before) / before
-                        LabeledContent("Change") {
+                        LabeledContent("Değişim") {
                             let symbol = abs(change) < 0.005 ? "equal" : change > 0 ? "arrow.up" : "arrow.down"
                             Text("\(Image(systemName: symbol)) \(abs(change).formatted(.percent.precision(.fractionLength(0))))")
                         }
@@ -71,14 +71,14 @@ struct MetricView: View {
                 }
                 if metric == .steps {
                     let days = link.archive.daily(.steps, days: 7, ago: 1)
-                    LabeledContent("Goal Reached", value: "\(days.filter { $0.high >= Double(companion.stepGoal) }.count) of 7 days")
+                    LabeledContent("Hedefe Ulaşılan", value: "7 günün \(days.filter { $0.high >= Double(companion.stepGoal) }.count) günü")
                 }
             } header: {
-                Text("Trends")
+                Text("Eğilimler")
             } footer: {
                 Text(metric == .heartRate
-                    ? "An estimate from each day's lowest readings. It isn't medical advice."
-                    : "Daily averages, without today.")
+                    ? "Her günün en düşük ölçümlerinden bir tahmin. Tıbbi tavsiye değildir."
+                    : "Bugün hariç günlük ortalamalar.")
             }
         }
     }
@@ -104,8 +104,8 @@ struct MetricView: View {
     }
 
     private var summaryTitle: String {
-        if metric == .heartRate { return "RANGE" }
-        return period == .day ? "TOTAL" : "DAILY AVERAGE"
+        if metric == .heartRate { return "ARALIK" }
+        return period == .day ? "TOPLAM" : "GÜNLÜK ORTALAMA"
     }
 
     private func summary(_ values: [ChartValue], isOne: Bool = false) -> String {
@@ -130,17 +130,17 @@ struct MetricView: View {
         Chart {
             ForEach(values) { value in
                 BarMark(
-                    x: .value("Time", value.date, unit: period == .day ? .hour : .day),
+                    x: .value("Süre", value.date, unit: period == .day ? .hour : .day),
                     // A single heart rate still needs some height to be seen
-                    yStart: .value("Low", metric == .heartRate ? value.low - 1 : 0),
-                    yEnd: .value("High", metric == .heartRate ? value.high + 1 : value.high),
+                    yStart: .value("Düşük", metric == .heartRate ? value.low - 1 : 0),
+                    yEnd: .value("Yüksek", metric == .heartRate ? value.high + 1 : value.high),
                     width: .ratio(metric == .heartRate ? 0.45 : 0.7)
                 )
                 .foregroundStyle(metric.color.gradient)
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             if metric == .steps, period != .day {
-                RuleMark(y: .value("Goal", companion.stepGoal))
+                RuleMark(y: .value("Hedef", companion.stepGoal))
                     .foregroundStyle(.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
@@ -168,7 +168,7 @@ struct MetricView: View {
             }
         }
         .overlay {
-            if values.isEmpty { Text("No Data").font(.headline).foregroundStyle(.secondary) }
+            if values.isEmpty { Text("Veri Yok").font(.headline).foregroundStyle(.secondary) }
         }
     }
 }
@@ -192,24 +192,24 @@ struct WatchDetailsView: View {
             }
             .listRowBackground(Color.clear)
 
-            Section("Status") {
-                row("Charging", yesNo(link.watch?.isCharging))
-                row("On Wrist", yesNo(link.watch?.isOnWrist))
-                row("Power Saving", onOff(link.watch?.isBatterySaverOn))
-                row("Recording Health", onOff(link.watch?.isRecording))
-                row("Battery Temperature", link.details?.batteryC.map { "\(Int($0.rounded())) °C" })
-                row("Last Update", link.watch.map { $0.updatedAt.formatted(.relative(presentation: .named)) })
+            Section("Durum") {
+                row("Şarj oluyor", yesNo(link.watch?.isCharging))
+                row("Bilekte", yesNo(link.watch?.isOnWrist))
+                row("Güç Tasarrufu", onOff(link.watch?.isBatterySaverOn))
+                row("Sağlık Kaydı", onOff(link.watch?.isRecording))
+                row("Pil Sıcaklığı", link.details?.batteryC.map { "\(Int($0.rounded())) °C" })
+                row("Son Güncelleme", link.watch.map { $0.updatedAt.formatted(.relative(presentation: .named)) })
             }
             Section {
                 row("Model", link.details?.model)
-                row("Android Version", link.details?.android)
-                row("Galaxios Version", link.details?.app)
-                row("Storage Available", storage)
-                row("Last Restart", link.details?.uptimeS.map {
+                row("Android Sürümü", link.details?.android)
+                row("Galaxios Sürümü", link.details?.app)
+                row("Kullanılabilir Alan", storage)
+                row("Son Yeniden Başlatma", link.details?.uptimeS.map {
                     Date.now.addingTimeInterval(-Double($0)).formatted(.relative(presentation: .named))
                 })
             } header: {
-                Text("About")
+                Text("Hakkında")
             } footer: {
                 if Signing.groupContainer == nil {
                     Text("This install can't share data with its widget, so the widget stays empty. Sign the app with a tool that supports App Groups, such as SideStore or AltStore.")
@@ -226,11 +226,11 @@ struct WatchDetailsView: View {
         func size(_ megabytes: Int) -> String {
             (Int64(megabytes) * 1_048_576).formatted(.byteCount(style: .file))
         }
-        return "\(size(free)) of \(size(total))"
+        return "\(size(free)) / \(size(total))"
     }
 
-    private func yesNo(_ value: Bool?) -> String? { value.map { $0 ? "Yes" : "No" } }
-    private func onOff(_ value: Bool?) -> String? { value.map { $0 ? "On" : "Off" } }
+    private func yesNo(_ value: Bool?) -> String? { value.map { $0 ? "Evet" : "Hayır" } }
+    private func onOff(_ value: Bool?) -> String? { value.map { $0 ? "Açık" : "Kapalı" } }
 
     private func row(_ title: String, _ value: String?) -> some View {
         LabeledContent(title, value: value ?? "--")

@@ -1,11 +1,11 @@
 import AppIntents
 
 struct SetWatchDoNotDisturbIntent: AppIntent {
-    static let title: LocalizedStringResource = "Set Watch Do Not Disturb"
-    static let description = IntentDescription("Turns Do Not Disturb on your Galaxy Watch on or off.")
-    static var parameterSummary: some ParameterSummary { Summary("Turn Do Not Disturb on the watch \(\.$isOn)") }
+    static let title: LocalizedStringResource = "Saatte Rahatsız Etmeyin'i Ayarla"
+    static let description = IntentDescription("Galaxy Watch'unda Rahatsız Etmeyin'i açar ya da kapatır.")
+    static var parameterSummary: some ParameterSummary { Summary("Saatte Rahatsız Etmeyin: \(\.$isOn)") }
 
-    @Parameter(title: "On", default: true) var isOn: Bool
+    @Parameter(title: "Açık", default: true) var isOn: Bool
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -17,13 +17,13 @@ struct SetWatchDoNotDisturbIntent: AppIntent {
 /// Settings > Focus > a Focus > Add Filter: the watch goes quiet with the iPhone.
 struct WatchFocusFilter: SetFocusFilterIntent {
     static let title: LocalizedStringResource = "Galaxy Watch"
-    static let description = IntentDescription("Turns on Do Not Disturb on your watch during this Focus.")
+    static let description = IntentDescription("Bu Odak sırasında saatinde Rahatsız Etmeyin'i açar.")
 
     /// Off by default: iOS runs the filter with the defaults when the Focus ends.
-    @Parameter(title: "Do Not Disturb on Watch", default: false) var isQuiet: Bool
+    @Parameter(title: "Saatte Rahatsız Etmeyin", default: false) var isQuiet: Bool
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "Do Not Disturb on Watch", subtitle: isQuiet ? "On" : "Off")
+        DisplayRepresentation(title: "Saatte Rahatsız Etmeyin", subtitle: isQuiet ? "Açık" : "Kapalı")
     }
 
     @MainActor
@@ -34,24 +34,24 @@ struct WatchFocusFilter: SetFocusFilterIntent {
 }
 
 struct WatchBatteryIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Watch Battery"
-    static let description = IntentDescription("How much charge your Galaxy Watch has left, in percent.")
+    static let title: LocalizedStringResource = "Saat Pilini Öğren"
+    static let description = IntentDescription("Galaxy Watch'unda yüzde kaç şarj kaldığı.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         guard let battery = WatchLink.shared.watch?.battery else { throw WatchNotNear() }
-        return .result(value: battery, dialog: "Your watch has \(battery) percent left.")
+        return .result(value: battery, dialog: "Saatinde yüzde \(battery) şarj kaldı.")
     }
 }
 
 struct StepsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Today's Steps"
-    static let description = IntentDescription("The steps your Galaxy Watch counted today.")
+    static let title: LocalizedStringResource = "Bugünkü Adımları Öğren"
+    static let description = IntentDescription("Galaxy Watch'unun bugün saydığı adımlar.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         let steps = Int(WatchLink.shared.archive.today(.steps) ?? 0)
-        return .result(value: steps, dialog: "You've taken \(steps) steps today.")
+        return .result(value: steps, dialog: "Bugün \(steps) adım attın.")
     }
 }
 
@@ -59,29 +59,29 @@ struct WatchShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: FindWatchIntent(),
-            phrases: ["Find my watch with \(.applicationName)", "Ring my watch with \(.applicationName)"],
-            shortTitle: "Find My Watch", systemImageName: "applewatch.radiowaves.left.and.right"
+            phrases: ["\(.applicationName) ile saatimi bul", "\(.applicationName) ile saatimi çaldır"],
+            shortTitle: "Saatimi Bul", systemImageName: "applewatch.radiowaves.left.and.right"
         )
         AppShortcut(
             intent: WatchBatteryIntent(),
-            phrases: ["Watch battery in \(.applicationName)", "How much battery does my watch have in \(.applicationName)"],
-            shortTitle: "Watch Battery", systemImageName: "battery.75percent"
+            phrases: ["\(.applicationName) saat pili", "\(.applicationName) saatimin pili ne kadar"],
+            shortTitle: "Saat Pili", systemImageName: "battery.75percent"
         )
         AppShortcut(
             intent: StepsIntent(),
-            phrases: ["My steps in \(.applicationName)", "How many steps today in \(.applicationName)"],
-            shortTitle: "Today's Steps", systemImageName: "figure.walk"
+            phrases: ["\(.applicationName) adımlarım", "\(.applicationName) bugün kaç adım"],
+            shortTitle: "Bugünkü Adımlar", systemImageName: "figure.walk"
         )
     }
 }
 
 /// With Get Clipboard before it, this puts the iPhone's clipboard on the watch.
 struct SendTextToWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Send Text to Watch"
-    static let description = IntentDescription("Puts text on your Galaxy Watch's clipboard, ready to paste.")
-    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$text) to the watch") }
+    static let title: LocalizedStringResource = "Saate Metin Gönder"
+    static let description = IntentDescription("Metni Galaxy Watch'unun panosuna koyar, yapıştırmaya hazır.")
+    static var parameterSummary: some ParameterSummary { Summary("\(\.$text) saate gönder") }
 
-    @Parameter(title: "Text") var text: String
+    @Parameter(title: "Metin") var text: String
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -93,11 +93,11 @@ struct SendTextToWatchIntent: AppIntent {
 
 /// Photos land in the watch's Gallery; other files in its Downloads.
 struct SendFileToWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Send File to Watch"
-    static let description = IntentDescription("Sends a photo or file to your Galaxy Watch over Bluetooth. Photos are made smaller first.")
-    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$file) to the watch") }
+    static let title: LocalizedStringResource = "Saate Dosya Gönder"
+    static let description = IntentDescription("Galaxy Watch'una Bluetooth ile fotoğraf ya da dosya gönderir. Fotoğraflar önce küçültülür.")
+    static var parameterSummary: some ParameterSummary { Summary("\(\.$file) saate gönder") }
 
-    @Parameter(title: "File") var file: IntentFile
+    @Parameter(title: "Dosya") var file: IntentFile
 
     @MainActor
     func perform() async throws -> some IntentResult {

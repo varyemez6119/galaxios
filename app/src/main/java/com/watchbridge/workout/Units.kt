@@ -6,7 +6,7 @@ import java.util.Locale
 /** How distances are shown. The codes are part of the messages from the iPhone app. */
 enum class Units(val code: String, val metres: Double, val title: String) {
     KILOMETRES("km", 1000.0, "kilometre"),
-    MILES("mi", 1609.344, "mile");
+    MILES("mi", 1609.344, "mil");
 
     val speedUnit get() = "$code/h"
     val heightUnit get() = if (this == MILES) "ft" else "m"

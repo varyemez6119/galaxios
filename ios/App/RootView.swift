@@ -6,11 +6,11 @@ struct RootView: View {
     var body: some View {
         TabView {
             HomeView()
-                .tabItem { Label("Summary", systemImage: "heart.text.square.fill") }
+                .tabItem { Label("Özet", systemImage: "heart.text.square.fill") }
             WorkoutsView()
-                .tabItem { Label("Workouts", systemImage: "figure.run") }
+                .tabItem { Label("Antrenmanlar", systemImage: "figure.run") }
             ControlsView()
-                .tabItem { Label("Watch", systemImage: "applewatch") }
+                .tabItem { Label("Saat", systemImage: "applewatch") }
         }
         .fullScreenCover(isPresented: $companion.showsCamera) {
             RemoteCameraView(camera: companion.camera) { companion.showsCamera = false }
@@ -27,9 +27,9 @@ private struct FindingBanner: View {
         if finder.isRinging {
             HStack(spacing: 12) {
                 Image(systemName: "iphone.radiowaves.left.and.right").font(.title2)
-                Text("Found Your iPhone?").font(.headline)
+                Text("iPhone'unu Buldun mu?").font(.headline)
                 Spacer()
-                Button("Stop") { finder.stop() }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                Button("Durdur") { finder.stop() }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
             }
             .padding(14)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -53,16 +53,16 @@ struct ControlsView: View {
                         companion.findWatch(!companion.isWatchRinging)
                     } label: {
                         IconLabel(
-                            companion.isWatchRinging ? "Stop Sound" : "Find My Watch",
+                            companion.isWatchRinging ? "Sesi Durdur" : "Saatimi Bul",
                             symbol: "applewatch.radiowaves.left.and.right", color: .green
                         )
                     }
                     Toggle(isOn: doNotDisturb) {
-                        IconLabel("Do Not Disturb on Watch", symbol: "moon.fill", color: .indigo)
+                        IconLabel("Saatte Rahatsız Etmeyin", symbol: "moon.fill", color: .indigo)
                     }
                     .disabled(!companion.canSetDoNotDisturb)
                     Button { companion.showsCamera = true } label: {
-                        IconLabel("Camera for Watch", symbol: "camera.fill", color: .gray)
+                        IconLabel("Saat İçin Kamera", symbol: "camera.fill", color: .gray)
                     }
                 } footer: { Text(controlsNote) }
                 .disabled(!link.canTalk)
@@ -71,30 +71,30 @@ struct ControlsView: View {
                     WeatherRow(weather: companion.weather)
                     AgendaRow(agenda: companion.agenda)
                 } header: {
-                    Text("Show on Watch")
+                    Text("Saatte Göster")
                 } footer: {
-                    Text("Weather sends your approximate location to Open-Meteo.com. Calendar and Reminders only go to your watch.")
+                    Text("Hava Durumu yaklaşık konumunu Open-Meteo.com'a gönderir. Takvim ve Anımsatıcılar sadece saatine gider.")
                 }
 
                 FaithSection(faith: companion.faith)
 
                 Section {
                     Stepper(value: $companion.stepGoal, in: 1000...50_000, step: 500) {
-                        LabeledContent("Daily Steps", value: companion.stepGoal.formatted())
+                        LabeledContent("Günlük Adım", value: companion.stepGoal.formatted())
                     }
                 } header: {
-                    Text("Goal")
+                    Text("Hedef")
                 }
 
                 Section {
                     Toggle(isOn: $companion.batteryAlerts) {
-                        IconLabel("Watch Battery", symbol: "battery.25percent", color: .green)
+                        IconLabel("Saat Pili", symbol: "battery.25percent", color: .green)
                     }
                     Toggle(isOn: $companion.goalAlerts) {
-                        IconLabel("Step Goal", symbol: "figure.walk", color: .pink)
+                        IconLabel("Adım Hedefi", symbol: "figure.walk", color: .pink)
                     }
                     if !alertsAllowed {
-                        Button("Allow Notifications") {
+                        Button("Bildirimlere İzin Ver") {
                             Task {
                                 if await !Alerts.ask(), let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                                     await UIApplication.shared.open(url)
@@ -104,33 +104,33 @@ struct ControlsView: View {
                         }
                     }
                 } header: {
-                    Text("Alerts")
+                    Text("Uyarılar")
                 } footer: {
                     Text(alertsAllowed
-                        ? "When the watch's battery is low or full, and when you reach your goal."
-                        : "Notifications are off for Galaxios. Find iPhone and the camera need them too.")
+                        ? "Saatin pili azalınca ya da dolunca ve hedefine ulaşınca."
+                        : "Galaxios için bildirimler kapalı. iPhone'u Bul ve kamera için de gerekli.")
                 }
 
                 Section {
                     Stepper(value: $companion.maxHeartRate, in: 140...220) {
-                        LabeledContent("Maximum Heart Rate", value: "\(companion.maxHeartRate) BPM")
+                        LabeledContent("En Yüksek Nabız", value: "\(companion.maxHeartRate) nabız")
                     }
                 } header: {
-                    Text("Heart Rate Zones")
+                    Text("Nabız Bölgeleri")
                 } footer: {
-                    Text("A common estimate is 220 minus your age.")
+                    Text("Yaygın bir tahmin: 220 eksi yaşın.")
                 }
 
                 Section {
                     NavigationLink { WatchDetailsView() } label: {
-                        IconLabel("About \(link.watch?.name ?? "Your Watch")", symbol: "info", color: .blue)
+                        IconLabel("\(link.watch?.name ?? "Saatin") Hakkında", symbol: "info", color: .blue)
                     }
                     ExportRow()
                 } footer: {
-                    Text("Workouts as GPX files, and the last 30 days of health data as a table.")
+                    Text("Antrenmanlar GPX dosyası, son 30 günün sağlık verisi tablo olarak.")
                 }
             }
-            .navigationTitle("Watch")
+            .navigationTitle("Saat")
             .task { alertsAllowed = await Alerts.areAllowed() }
         }
     }
@@ -140,12 +140,12 @@ struct ControlsView: View {
     }
 
     private var controlsNote: String {
-        if link.link != .connected { return "Your watch isn't connected right now." }
-        if !link.canTalk { return "Update Galaxios on your watch to use these." }
+        if link.link != .connected { return "Saatin şu an bağlı değil." }
+        if !link.canTalk { return "Bunları kullanmak için saatindeki Galaxios'u güncelle." }
         if !companion.canSetDoNotDisturb {
-            return "For Do Not Disturb, run install-watch.ps1 again, or allow Galaxios under Do Not Disturb access on the watch."
+            return "Rahatsız Etmeyin için install-watch.ps1'i tekrar çalıştır ya da saatte Rahatsız Etmeyin erişiminde Galaxios'a izin ver."
         }
-        return "To silence the watch with your iPhone, add the Galaxy Watch filter to a Focus in Settings."
+        return "Saati iPhone'unla sessize almak için Ayarlar'da bir Odak'a Galaxy Watch filtresini ekle."
     }
 }
 
@@ -176,16 +176,16 @@ private struct WeatherRow: View {
 
     var body: some View {
         Toggle(isOn: Binding(get: { weather.isOn }, set: { companion.setWeather($0) })) {
-            IconLabel("Weather", symbol: "cloud.sun.fill", color: .blue)
+            IconLabel("Hava Durumu", symbol: "cloud.sun.fill", color: .blue)
             if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
         }
     }
 
     private var note: String? {
         switch weather.problem {
-        case .notAllowed: "Allow location for Galaxios in Settings."
-        case .noLocation: "Your location isn't known yet."
-        case .noConnection: "The forecast couldn't be loaded."
+        case .notAllowed: "Ayarlar'da Galaxios için konuma izin ver."
+        case .noLocation: "Konumun henüz bilinmiyor."
+        case .noConnection: "Hava tahmini yüklenemedi."
         case nil: nil
         }
     }
@@ -197,9 +197,9 @@ private struct AgendaRow: View {
 
     var body: some View {
         Toggle(isOn: Binding(get: { agenda.isOn }, set: { on in Task { await companion.setAgenda(on) } })) {
-            IconLabel("Calendar and Reminders", symbol: "calendar", color: .red)
+            IconLabel("Takvim ve Anımsatıcılar", symbol: "calendar", color: .red)
             if agenda.isDenied {
-                Text("Allow calendars for Galaxios in Settings.").font(.footnote).foregroundStyle(.secondary)
+                Text("Ayarlar'da Galaxios için takvimlere izin ver.").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -212,38 +212,38 @@ private struct FaithSection: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { faith.settings.verseOn }, set: { faith.setVerse($0) })) {
-                IconLabel("Verse of the Day", symbol: "book.closed.fill", color: .teal)
+                IconLabel("Günün Ayeti", symbol: "book.closed.fill", color: .teal)
             }
             Toggle(isOn: Binding(get: { faith.settings.prayersOn }, set: { faith.setPrayers($0) })) {
-                IconLabel("Prayer Times", symbol: "moon.stars.fill", color: .indigo)
+                IconLabel("Namaz Vakitleri", symbol: "moon.stars.fill", color: .indigo)
                 if faith.locationDenied {
-                    Text("Allow location for Galaxios in Settings.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Ayarlar'da Galaxios için konuma izin ver.").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             if faith.settings.prayersOn {
-                Picker("Method", selection: Binding(get: { faith.settings.method }, set: { faith.setMethod($0) })) {
+                Picker("Hesaplama Yöntemi", selection: Binding(get: { faith.settings.method }, set: { faith.setMethod($0) })) {
                     ForEach(PrayerMethod.allCases) { Text($0.name).tag($0) }
                 }
-                Toggle("Later Asr (Hanafi)", isOn: Binding(get: { faith.settings.laterAsr }, set: { faith.setLaterAsr($0) }))
+                Toggle("İkindi (Hanefi)", isOn: Binding(get: { faith.settings.laterAsr }, set: { faith.setLaterAsr($0) }))
                 if let day = PrayerDay(on: .now, settings: faith.settings) {
                     ForEach(day.times, id: \.self) { time in
                         LabeledContent(time.name.title, value: time.date.formatted(date: .omitted, time: .shortened))
                     }
                 } else {
-                    Text("Finding where you are…").foregroundStyle(.secondary)
+                    Text("Konumun bulunuyor…").foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Islamic")
+            Text("İslami")
         } footer: {
             Text(footer)
         }
     }
 
     private var footer: String {
-        var text = "Off unless you turn them on. The verse, in Arabic and English, shows on your watch and in the Verse widget; it comes from AlQuran Cloud. "
-        text += "Prayer times are worked out on this iPhone, for the Prayer Times widget"
-        if !faith.settings.place.isEmpty { text += ", in \(faith.settings.place)" }
+        var text = "Sen açmadıkça kapalıdır. Arapça ve Türkçe ayet saatinde ve Ayet widget'ında görünür; AlQuran Cloud'dan gelir. "
+        text += "Namaz vakitleri bu iPhone'da hesaplanır, Namaz Vakitleri widget'ı için"
+        if !faith.settings.place.isEmpty { text += ", \(faith.settings.place) için" }
         return text + "."
     }
 }

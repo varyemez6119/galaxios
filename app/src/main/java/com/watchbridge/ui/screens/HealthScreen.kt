@@ -84,30 +84,30 @@ fun HealthScreen() {
         }
     }
 
-    WatchList(if (enabled) null else "Health", SystemColors.Pink) {
+    WatchList(if (enabled) null else "Sağlık", SystemColors.Pink) {
         if (enabled) {
             item { StepRing(health.steps, goal) }
             item {
                 MetricCard(
-                    "Heart Rate", R.drawable.ic_health, SystemColors.Red, health.bpm?.toString() ?: "--", "BPM",
+                    "Nabız", R.drawable.ic_health, SystemColors.Red, health.bpm?.toString() ?: "--", "nabız",
                     when {
-                        health.bpm == null -> "Wear the watch to measure"
-                        health.range != null -> "${ago(health.bpmAt)} · ${health.range!!.first}–${health.range!!.last} today"
+                        health.bpm == null -> "Ölçmek için saati tak"
+                        health.range != null -> "${ago(health.bpmAt)} · bugün ${health.range!!.first}–${health.range!!.last}"
                         else -> ago(health.bpmAt)
                     }
                 )
             }
             item {
                 MetricCard(
-                    "Distance", R.drawable.ic_distance, SystemColors.Teal, units.distance(health.distanceM), units.code
+                    "Mesafe", R.drawable.ic_distance, SystemColors.Teal, units.distance(health.distanceM), units.code
                 )
             }
             if (health.floors > 0) item {
-                MetricCard("Floors", R.drawable.ic_hike, SystemColors.Green, health.floors.toString(), "climbed")
+                MetricCard("Kat", R.drawable.ic_hike, SystemColors.Green, health.floors.toString(), "çıkıldı")
             }
         }
         item {
-            SwitchRow("Record Health", enabled, "Steps, distance, heart rate and sleep") { on ->
+            SwitchRow("Sağlığı Kaydet", enabled, "Adım, mesafe, nabız ve uyku") { on ->
                 val missing = HealthRecorder.PERMISSIONS.filterNot { HealthRecorder.isGranted(context, it) }
                 when {
                     !on -> setRecording(false)
@@ -118,16 +118,16 @@ fun HealthScreen() {
         }
         if (enabled && !inBackground) item {
             NavigationRow(
-                "Allow All the Time", R.drawable.ic_health, SystemColors.Blue, "For heart rate in the background"
+                "Her Zaman İzin Ver", R.drawable.ic_health, SystemColors.Blue, "Arka planda nabız için"
             ) { backgroundLauncher.launch(HealthRecorder.BACKGROUND_PERMISSION!!) }
         }
         item {
             Footnote(
                 problem ?: when {
-                    !enabled -> "Stays on your watch until the Galaxios app on your iPhone collects it."
-                    health.syncedAt == 0L -> "Not sent to an iPhone yet"
-                    health.waiting > 0 -> "Last sent ${ago(health.syncedAt)}, ${health.waiting} waiting"
-                    else -> "Up to date on your iPhone, ${ago(health.syncedAt)}"
+                    !enabled -> "iPhone'daki Galaxios uygulaması alana kadar saatinde kalır."
+                    health.syncedAt == 0L -> "Henüz iPhone'a gönderilmedi"
+                    health.waiting > 0 -> "Son gönderim ${ago(health.syncedAt)}, ${health.waiting} bekliyor"
+                    else -> "iPhone'unda güncel, ${ago(health.syncedAt)}"
                 },
                 if (problem != null) SystemColors.Orange else MaterialTheme.colors.onSurfaceVariant
             )
@@ -144,7 +144,7 @@ private fun StepRing(steps: Int, goal: Int) {
             Icon(painterResource(R.drawable.ic_steps), null, Modifier.size(16.dp), tint = SystemColors.Pink)
             Text("%,d".format(steps), style = NumberStyle.copy(fontSize = 23.sp))
             Text(
-                if (steps >= goal) "Goal reached" else "of %,d".format(goal),
+                if (steps >= goal) "Hedefe ulaşıldı" else "/ %,d".format(goal),
                 style = MaterialTheme.typography.caption3, color = MaterialTheme.colors.onSurfaceVariant
             )
         }

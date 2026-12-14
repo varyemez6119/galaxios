@@ -31,15 +31,15 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
-        NSBluetoothAlwaysUsageDescription: Connects to your Galaxy Watch to read its battery and health data.
-        NSHealthUpdateUsageDescription: Saves the steps, distance, floors, heart rate, sleep and workouts from your watch.
-        NSHealthShareUsageDescription: Galaxios only saves data; it doesn't read your Health data.
-        NSLocationWhenInUseUsageDescription: Gets the weather where you are for your watch, and prayer times if you turn them on. Only an approximate location is used.
-        NSCalendarsFullAccessUsageDescription: Shows your next events on your watch.
-        NSRemindersFullAccessUsageDescription: Shows your reminders on your watch, where you can complete them.
-        NSCameraUsageDescription: Lets you see the camera on your watch and take photos and videos from there.
-        NSMicrophoneUsageDescription: Records the sound of videos you take from your watch.
-        NSPhotoLibraryAddUsageDescription: Saves the photos you take with your watch, and the ones it sends you.
+        NSBluetoothAlwaysUsageDescription: Pil ve sağlık verilerini okumak için Galaxy Watch'una bağlanır.
+        NSHealthUpdateUsageDescription: Saatindeki adım, mesafe, kat, nabız, uyku ve antrenmanları kaydeder.
+        NSHealthShareUsageDescription: "Galaxios sadece veri kaydeder; Sağlık verilerini okumaz."
+        NSLocationWhenInUseUsageDescription: Saatin için bulunduğun yerin hava durumunu ve açarsan namaz vakitlerini alır. Sadece yaklaşık konum kullanılır.
+        NSCalendarsFullAccessUsageDescription: Sonraki etkinliklerini saatinde gösterir.
+        NSRemindersFullAccessUsageDescription: Anımsatıcılarını saatinde gösterir, oradan tamamlayabilirsin.
+        NSCameraUsageDescription: Kamerayı saatinde görmeni ve oradan fotoğraf ve video çekmeni sağlar.
+        NSMicrophoneUsageDescription: Saatinden çektiğin videoların sesini kaydeder.
+        NSPhotoLibraryAddUsageDescription: Saatinle çektiğin ve saatin sana gönderdiği fotoğrafları kaydeder.
         UIBackgroundModes: [bluetooth-central, audio]
         UILaunchScreen: {}
         UIFileSharingEnabled: true

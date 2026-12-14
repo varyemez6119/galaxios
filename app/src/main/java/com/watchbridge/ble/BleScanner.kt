@@ -73,7 +73,7 @@ class BleScanner(context: Context) {
                 val displayName = when {
                     rawName != null -> rawName
                     cachedName != null -> cachedName
-                    isApple -> "Apple Device"
+                    isApple -> "Apple Cihazı"
                     else -> null
                 }
 

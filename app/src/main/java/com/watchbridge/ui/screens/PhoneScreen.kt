@@ -89,12 +89,12 @@ fun PhoneScreen() {
         if (book.syncCalls()) book.syncContactsIfStale()
     }
 
-    WatchList("Phone", SystemColors.Green) {
+    WatchList("Telefon", SystemColors.Green) {
         when (val s = state) {
             is Phonebook.SyncState.Syncing -> item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Spinner(size = 16.dp)
-                    Footnote("  Updating from iPhone")
+                    Footnote("  iPhone'dan güncelleniyor")
                 }
             }
             is Phonebook.SyncState.Failed -> item { Footnote(s.reason, SystemColors.Orange) }
@@ -102,7 +102,7 @@ fun PhoneScreen() {
         }
 
         if (calls.isNotEmpty()) {
-            item { SectionHeader("Recents") }
+            item { SectionHeader("Son Aramalar") }
             calls.take(MAX_RECENTS).forEach { recent ->
                 item {
                     PersonRow(
@@ -116,7 +116,7 @@ fun PhoneScreen() {
         }
 
         if (contacts.isNotEmpty()) {
-            item { SectionHeader("Contacts") }
+            item { SectionHeader("Kişiler") }
             contacts.forEach { contact ->
                 val number = contact.phones.firstOrNull() ?: return@forEach
                 item {
@@ -124,11 +124,11 @@ fun PhoneScreen() {
                 }
             }
         } else if (state !is Phonebook.SyncState.Syncing) {
-            item { Footnote("Contacts appear here once the iPhone shares them.") }
+            item { Footnote("Kişiler, iPhone paylaştığında burada görünür.") }
         }
 
         item {
-            CapsuleButton("Update from iPhone", color = null, enabled = state !is Phonebook.SyncState.Syncing) {
+            CapsuleButton("iPhone'dan Güncelle", color = null, enabled = state !is Phonebook.SyncState.Syncing) {
                 scope.launch { if (book.syncContacts()) book.syncCalls() }
             }
         }
@@ -139,9 +139,9 @@ private const val MAX_RECENTS = 12
 
 private val Phonebook.CallType.label
     get() = when (this) {
-        Phonebook.CallType.MISSED -> "Missed"
-        Phonebook.CallType.RECEIVED -> "Incoming"
-        Phonebook.CallType.DIALED -> "Outgoing"
+        Phonebook.CallType.MISSED -> "Cevapsız"
+        Phonebook.CallType.RECEIVED -> "Gelen"
+        Phonebook.CallType.DIALED -> "Giden"
     }
 
 @Composable
@@ -159,7 +159,7 @@ private fun PersonRow(name: String, detail: String, nameColor: Color, photo: Fil
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
-        Icon(painterResource(R.drawable.ic_phone), "Call", Modifier.size(16.dp), tint = SystemColors.Green)
+        Icon(painterResource(R.drawable.ic_phone), "Ara", Modifier.size(16.dp), tint = SystemColors.Green)
     }
 }
 
@@ -184,7 +184,7 @@ private fun Avatar(name: String, photo: File?) {
 internal fun dial(context: Context, number: String) {
     if (!CallLink.isUp(context)) {
         Toast.makeText(
-            context, "Connect calls first: on the iPhone, open Settings > Bluetooth and tap the watch.",
+            context, "Önce aramaları bağla: iPhone'da Ayarlar > Bluetooth'u aç ve saate dokun.",
             Toast.LENGTH_LONG
         ).show()
         return
@@ -193,6 +193,6 @@ internal fun dial(context: Context, number: String) {
         @Suppress("MissingPermission")
         context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", number, null), null)
     }.onFailure {
-        Toast.makeText(context, "Couldn't call: ${it.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "Aranamadı: ${it.message}", Toast.LENGTH_LONG).show()
     }
 }

@@ -58,8 +58,8 @@ struct BatteryRing: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel("Watch battery")
-        .accessibilityValue(battery.map { "\($0) percent\(isCharging ? ", charging" : "")" } ?? "Unknown")
+        .accessibilityLabel("Saat pili")
+        .accessibilityValue(battery.map { "yüzde \($0)\(isCharging ? ", şarj oluyor" : "")" } ?? "Bilinmiyor")
     }
 }
 

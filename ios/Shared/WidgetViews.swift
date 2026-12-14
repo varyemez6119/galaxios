@@ -23,7 +23,7 @@ struct SmallBatteryView: View {
                 Text("--")
                     .font(.system(.title, design: .rounded, weight: .semibold))
             }
-            Text(watch.map { $0.caption(at: now) } ?? "Open Galaxios")
+            Text(watch.map { $0.caption(at: now) } ?? "Galaxios'u Aç")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -44,7 +44,7 @@ extension WatchSnapshot {
                 sameDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated)
             )
         }
-        return isCharging ? "Charging" : name
+        return isCharging ? "Şarj oluyor" : name
     }
 }
 
@@ -58,7 +58,7 @@ struct TrainingView: View {
         let longest = max(distances.max() ?? 0, 0.1)
         HStack(alignment: .bottom, spacing: 20) {
             VStack(alignment: .leading, spacing: 2) {
-                Label("Last 7 Days", systemImage: "figure.run")
+                Label("Son 7 Gün", systemImage: "figure.run")
                     .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer(minLength: 4)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -114,7 +114,7 @@ struct SmallStepsView: View {
                 .contentTransition(.numericText())
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(steps >= goal ? "Goal reached" : "of \(goal.formatted()) steps")
+            Text(steps >= goal ? "Hedefe ulaşıldı" : "/ \(goal.formatted()) adım")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

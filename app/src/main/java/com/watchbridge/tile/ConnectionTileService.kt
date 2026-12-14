@@ -75,23 +75,23 @@ class ConnectionTileService : GlanceTile() {
 
     private fun currentStatus(): Status {
         if (PhoneSwitch.isAndroid(this)) return Status(
-            "Using Android", "Your iPhone is quiet", GRAY, "Use iPhone", ReconnectActivity::class.java
+            "Android kullanılıyor", "iPhone'un sessiz", GRAY, "iPhone Kullan", ReconnectActivity::class.java
         )
         val state = WatchBridgeService.stateMachine?.state?.value
-            ?: return Status("Not Running", "Start it to connect", RED, "Start", ReconnectActivity::class.java)
+            ?: return Status("Çalışmıyor", "Bağlanmak için başlat", RED, "Başlat", ReconnectActivity::class.java)
         return when (state) {
-            State.READY -> Status("Connected", "iPhone", GREEN, "Use Android", UseAndroidActivity::class.java)
+            State.READY -> Status("Bağlı", "iPhone", GREEN, "Android Kullan", UseAndroidActivity::class.java)
             State.CONNECTING, State.CONNECTED, State.RECONNECTING ->
-                Status("Connecting…", "To your iPhone", BLUE, "Open", MainActivity::class.java)
+                Status("Bağlanıyor…", "iPhone'una", BLUE, "Aç", MainActivity::class.java)
             State.WAITING_TO_RECONNECT ->
-                Status("Disconnected", "Trying again soon", ORANGE, "Reconnect", ReconnectActivity::class.java)
-            State.BLUETOOTH_OFF -> Status("Bluetooth Off", "Turn it on", RED, "Open", MainActivity::class.java)
+                Status("Bağlantı Kesildi", "Birazdan tekrar denenecek", ORANGE, "Yeniden Bağlan", ReconnectActivity::class.java)
+            State.BLUETOOTH_OFF -> Status("Bluetooth Kapalı", "Aç", RED, "Aç", MainActivity::class.java)
             State.WAITING_FOR_PHONE ->
-                Status("Out of Reach", "Connects when near", ORANGE, "Reconnect", ReconnectActivity::class.java)
-            State.ADVERTISING -> Status("Pairing…", "Tap Galaxios on iPhone", BLUE, "Open", MainActivity::class.java)
+                Status("Menzil Dışında", "Yakına gelince bağlanır", ORANGE, "Yeniden Bağlan", ReconnectActivity::class.java)
+            State.ADVERTISING -> Status("Eşleniyor…", "iPhone'da Galaxios'a dokun", BLUE, "Aç", MainActivity::class.java)
             State.IDLE, State.DISCONNECTED ->
-                Status("Disconnected", "No notifications", RED, "Reconnect", ReconnectActivity::class.java)
-            State.FAILED -> Status("Not Paired", "Pair your iPhone", RED, "Open", MainActivity::class.java)
+                Status("Bağlantı Kesildi", "Bildirim yok", RED, "Yeniden Bağlan", ReconnectActivity::class.java)
+            State.FAILED -> Status("Eşlenmedi", "iPhone'unu eşle", RED, "Aç", MainActivity::class.java)
         }
     }
 }

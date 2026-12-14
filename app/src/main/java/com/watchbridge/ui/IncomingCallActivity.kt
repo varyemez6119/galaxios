@@ -31,7 +31,7 @@ import com.watchbridge.ui.theme.WatchBridgeTheme
 class IncomingCallActivity : ComponentActivity() {
 
     private var callUid: Int = -1
-    private var callerName: String = "Unknown Caller"
+    private var callerName: String = "Bilinmeyen Arayan"
 
     private val callDismissedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -78,7 +78,7 @@ class IncomingCallActivity : ComponentActivity() {
 
     private fun readExtras(intent: Intent) {
         callUid = intent.getIntExtra("call_uid", -1)
-        callerName = intent.getStringExtra("caller_name") ?: "Unknown Caller"
+        callerName = intent.getStringExtra("caller_name") ?: "Bilinmeyen Arayan"
     }
 
     private fun performAction(actionId: Byte) {
@@ -106,13 +106,13 @@ private fun IncomingCallScreen(callerName: String, onAccept: () -> Unit, onDecli
                     maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    "iPhone call", style = MaterialTheme.typography.body2,
+                    "iPhone araması", style = MaterialTheme.typography.body2,
                     color = MaterialTheme.colors.onSurfaceVariant
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(30.dp)) {
-                CircleButton(R.drawable.ic_call_decline, "Decline", SystemColors.Red, 60.dp, filled = true, onClick = onDecline)
-                CircleButton(R.drawable.ic_call_accept, "Accept", SystemColors.Green, 60.dp, filled = true, onClick = onAccept)
+                CircleButton(R.drawable.ic_call_decline, "Reddet", SystemColors.Red, 60.dp, filled = true, onClick = onDecline)
+                CircleButton(R.drawable.ic_call_accept, "Kabul Et", SystemColors.Green, 60.dp, filled = true, onClick = onAccept)
             }
         }
     }

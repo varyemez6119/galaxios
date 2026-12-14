@@ -88,16 +88,16 @@ object AppUpdater {
                 val release = withFastNetwork(appContext) { network -> fetchLatestRelease(network) }
                 val installed = installedVersion(appContext)
                 when {
-                    release == null -> State.Failed("No release with an APK on GitHub yet")
+                    release == null -> State.Failed("GitHub'da henüz APK içeren sürüm yok")
                     isNewerVersion(release.version, installed) -> State.Available(release)
                     else -> State.UpToDate(installed)
                 }
             } catch (e: IOException) {
                 Log.w(TAG, "Update check failed", e)
-                State.Failed("Can't reach GitHub. Connect the watch to Wi-Fi and try again.")
+                State.Failed("GitHub'a ulaşılamıyor. Saati Wi-Fi'a bağlayıp tekrar dene.")
             } catch (e: JSONException) {
                 Log.w(TAG, "Unexpected GitHub response", e)
-                State.Failed("Unexpected response from GitHub")
+                State.Failed("GitHub'dan beklenmeyen yanıt")
             }
         }
     }
@@ -124,7 +124,7 @@ object AppUpdater {
                 install(appContext, apk)
             } catch (e: IOException) {
                 Log.w(TAG, "Update download/install failed", e)
-                _state.value = State.Failed("Download failed. Check the watch's Wi-Fi and try again.", release)
+                _state.value = State.Failed("İndirme başarısız. Saatin Wi-Fi'ını kontrol edip tekrar dene.", release)
             }
         }
     }
@@ -224,17 +224,17 @@ object AppUpdater {
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
         val update = pm.getPackageArchiveInfo(apk.path, flags)
-            ?: return "The downloaded file isn't a valid APK"
+            ?: return "İndirilen dosya geçerli bir APK değil"
         if (update.packageName != context.packageName) {
-            return "The release APK is for a different app (${update.packageName})"
+            return "Sürüm APK'sı başka bir uygulama için (${update.packageName})"
         }
 
         val installedSigners = pm.getPackageInfo(context.packageName, flags)
             .signingInfo?.apkContentsSigners?.toSet()
         val updateSigners = update.signingInfo?.apkContentsSigners?.toSet()
         if (installedSigners != null && updateSigners != null && installedSigners != updateSigners) {
-            return "This Galaxios is signed with a different key (e.g. a debug build). " +
-                "Uninstall it and install the release APK once; updates work from then on."
+            return "Bu Galaxios farklı bir anahtarla imzalanmış (ör. debug sürümü). " +
+                "Kaldırıp resmi APK'yı bir kez yükle; güncellemeler sonra çalışır."
         }
         return null
     }
@@ -292,11 +292,11 @@ object AppUpdater {
                 Log.w(TAG, "Install failed: status=$status $message")
                 _state.value = State.Failed(
                     when (status) {
-                        PackageInstaller.STATUS_FAILURE_STORAGE -> "Not enough storage on the watch"
+                        PackageInstaller.STATUS_FAILURE_STORAGE -> "Saatte yeterli depolama yok"
                         PackageInstaller.STATUS_FAILURE_CONFLICT,
                         PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                            "This version can't be installed over the current one. Uninstall and install the release APK."
-                        else -> "Install failed${message?.let { ": $it" } ?: ""}"
+                            "Bu sürüm mevcut sürümün üzerine yüklenemiyor. Kaldırıp resmi APK'yı yükle."
+                        else -> "Yükleme başarısız${message?.let { ": $it" } ?: ""}"
                     }
                 )
             }

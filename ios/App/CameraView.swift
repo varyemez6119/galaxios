@@ -206,9 +206,9 @@ struct RemoteCameraView: View {
                 ContentUnavailableView {
                     Label("Camera Not Allowed", systemImage: "camera.fill")
                 } description: {
-                    Text("Allow the camera for Galaxios in Settings.")
+                    Text("Ayarlar'da Galaxios için kameraya izin ver.")
                 } actions: {
-                    Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                    Link("Ayarları Aç", destination: URL(string: UIApplication.openSettingsURLString)!)
                 }
             case .unavailable:
                 ContentUnavailableView("No Camera", systemImage: "camera.fill")
@@ -217,7 +217,7 @@ struct RemoteCameraView: View {
             }
             Color.white.opacity(isFlashing ? 0.8 : 0).ignoresSafeArea()
             VStack {
-                Text(camera.isRecording ? "Recording" : "Use your watch to take a photo or video")
+                Text(camera.isRecording ? "Kaydediliyor" : "Fotoğraf ya da video çekmek için saatini kullan")
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -244,7 +244,7 @@ struct RemoteCameraView: View {
                         .frame(width: 52, height: 52)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 } else {
-                    Button("Done", action: close).font(.headline)
+                    Button("Bitti", action: close).font(.headline)
                 }
             }
             .frame(width: 72)
@@ -253,13 +253,13 @@ struct RemoteCameraView: View {
                 Circle().fill(.white).frame(width: 62, height: 62).padding(5)
                     .overlay(Circle().stroke(.white, lineWidth: 4))
             }
-            .accessibilityLabel("Take Photo")
+            .accessibilityLabel("Fotoğraf Çek")
             Spacer()
             HStack(spacing: 18) {
                 Button { camera.flip() } label: { Image(systemName: "arrow.triangle.2.circlepath.camera").font(.title2) }
-                    .accessibilityLabel("Switch Camera")
+                    .accessibilityLabel("Kamerayı Değiştir")
                 if camera.lastPhoto != nil {
-                    Button(action: close) { Image(systemName: "xmark").font(.title2) }.accessibilityLabel("Close")
+                    Button(action: close) { Image(systemName: "xmark").font(.title2) }.accessibilityLabel("Kapat")
                 }
             }
             .frame(width: 72)

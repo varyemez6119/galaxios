@@ -216,7 +216,7 @@ class WatchBridgeService : Service() {
             pipe.onDisconnected()
             sessMgr.onDisconnected()
             media.reset()
-            updateNotification("Reconnecting...")
+            updateNotification("Yeniden bağlanıyor...")
         }
         sm.onSessionReset = {
             sessMgr.resetSession()
@@ -252,17 +252,17 @@ class WatchBridgeService : Service() {
                 lastStateChangeMs = System.currentTimeMillis()
                 keepAwake(state)
                 val status = when (state) {
-                    ConnectionStateMachine.State.IDLE -> "Not connected"
-                    ConnectionStateMachine.State.ADVERTISING -> "Waiting for phone..."
-                    ConnectionStateMachine.State.CONNECTING -> "Connecting..."
-                    ConnectionStateMachine.State.CONNECTED -> "Bonding & discovering..."
-                    ConnectionStateMachine.State.READY -> "Connected to phone"
-                    ConnectionStateMachine.State.DISCONNECTED -> "Disconnected"
-                    ConnectionStateMachine.State.WAITING_TO_RECONNECT -> "Waiting to reconnect..."
-                    ConnectionStateMachine.State.RECONNECTING -> "Reconnecting..."
-                    ConnectionStateMachine.State.WAITING_FOR_PHONE -> "Waiting for phone (out of range)"
-                    ConnectionStateMachine.State.BLUETOOTH_OFF -> "Bluetooth is off"
-                    ConnectionStateMachine.State.FAILED -> "Not paired"
+                    ConnectionStateMachine.State.IDLE -> "Bağlı değil"
+                    ConnectionStateMachine.State.ADVERTISING -> "Telefon bekleniyor..."
+                    ConnectionStateMachine.State.CONNECTING -> "Bağlanıyor..."
+                    ConnectionStateMachine.State.CONNECTED -> "Eşleniyor ve aranıyor..."
+                    ConnectionStateMachine.State.READY -> "Telefona bağlı"
+                    ConnectionStateMachine.State.DISCONNECTED -> "Bağlantı Kesildi"
+                    ConnectionStateMachine.State.WAITING_TO_RECONNECT -> "Yeniden bağlanmak bekleniyor..."
+                    ConnectionStateMachine.State.RECONNECTING -> "Yeniden bağlanıyor..."
+                    ConnectionStateMachine.State.WAITING_FOR_PHONE -> "Telefon bekleniyor (menzil dışında)"
+                    ConnectionStateMachine.State.BLUETOOTH_OFF -> "Bluetooth kapalı"
+                    ConnectionStateMachine.State.FAILED -> "Eşlenmedi"
                 }
                 updateNotification(status)
                 ConnectionTileService.requestUpdate(this@WatchBridgeService)
@@ -537,8 +537,8 @@ class WatchBridgeService : Service() {
         )
         val notification = NotificationCompat.Builder(this, WatchBridgeApp.CONNECTION_ALERTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_bluetooth_disabled)
-            .setContentTitle("Bluetooth is off")
-            .setContentText("Turn on Bluetooth to get your phone's notifications")
+            .setContentTitle("Bluetooth kapalı")
+            .setContentText("Telefon bildirimlerini almak için Bluetooth'u aç")
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
@@ -553,8 +553,8 @@ class WatchBridgeService : Service() {
         )
         val notification = NotificationCompat.Builder(this, WatchBridgeApp.PHONE_BATTERY_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_battery)
-            .setContentTitle("Phone battery low")
-            .setContentText("$level% left on your phone")
+            .setContentTitle("Telefonun pili azaldı")
+            .setContentText("Telefonunda %$level kaldı")
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
@@ -566,13 +566,13 @@ class WatchBridgeService : Service() {
     private fun showCallLinkAlert() {
         val notification = NotificationCompat.Builder(this, WatchBridgeApp.CONNECTION_ALERTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_phone)
-            .setContentTitle("Calls ring on the iPhone only")
-            .setContentText("On the iPhone: Settings > Bluetooth > tap Galaxy Watch")
+            .setContentTitle("Aramalar sadece iPhone'da çalıyor")
+            .setContentText("iPhone'da: Ayarlar > Bluetooth > Galaxy Watch'a dokun")
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "The iPhone has disconnected calls from the watch. To talk on the watch again, " +
-                        "open Settings > Bluetooth on the iPhone and tap Galaxy Watch. Until then, " +
-                        "answering on the watch answers on the iPhone."
+                    "iPhone aramaları saatten ayırdı. Saatle tekrar konuşmak için " +
+                        "iPhone'da Ayarlar > Bluetooth'u aç ve Galaxy Watch'a dokun. O zamana kadar " +
+                        "saatten cevaplamak iPhone'dan cevaplar."
                 )
             )
             .setAutoCancel(true)
@@ -593,8 +593,8 @@ class WatchBridgeService : Service() {
         val time = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(goneAt))
         val notification = NotificationCompat.Builder(this, WatchBridgeApp.LEFT_BEHIND_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_phone)
-            .setContentTitle("iPhone left behind?")
-            .setContentText("Out of reach since $time")
+            .setContentTitle("iPhone geride mi kaldı?")
+            .setContentText("$time saatinden beri menzil dışında")
             .setWhen(goneAt)
             .setShowWhen(true)
             .setAutoCancel(true)
@@ -605,7 +605,7 @@ class WatchBridgeService : Service() {
 
     /** Shown by the ongoing notification; every start command posts it again. */
     @Volatile
-    private var lastStatus = "Starting…"
+    private var lastStatus = "Başlıyor…"
 
     private fun updateNotification(statusText: String) {
         lastStatus = statusText
@@ -614,7 +614,7 @@ class WatchBridgeService : Service() {
         nm.notify(NOTIFICATION_ID, notification)
     }
 
-    private fun buildNotification(statusText: String = "Active"): Notification {
+    private fun buildNotification(statusText: String = "Etkin"): Notification {
         val launchIntent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, launchIntent,
@@ -634,7 +634,7 @@ class WatchBridgeService : Service() {
             .setContentText(statusText)
             .setSmallIcon(R.drawable.ic_galaxios)
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_galaxios, "Stop", stopPendingIntent)
+            .addAction(R.drawable.ic_galaxios, "Durdur", stopPendingIntent)
             .setOngoing(true)
             .setSilent(true)
             .build()

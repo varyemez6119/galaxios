@@ -43,8 +43,8 @@ object Sharing {
     /** Text from the iPhone: on the watch's clipboard, ready to paste. */
     fun receiveText(context: Context, text: String) {
         context.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText("From iPhone", text))
-        notify(context, "Copied from iPhone", text, null)
+            .setPrimaryClip(ClipData.newPlainText("iPhone'dan", text))
+        notify(context, "iPhone'dan kopyalandı", text, null)
     }
 
     /** A file from the iPhone: in the watch's Gallery, Music or Downloads, by its kind. */
@@ -53,7 +53,7 @@ object Sharing {
         buffer.get()
         val headerSize = buffer.short.toInt() and 0xFFFF
         val header = JSONObject(String(message, 3, headerSize))
-        val name = header.optString("name").ifBlank { "File" }.replace('/', '_')
+        val name = header.optString("name").ifBlank { "Dosya" }.replace('/', '_')
         val type = header.optString("type").ifBlank { "application/octet-stream" }
         val start = 3 + headerSize
         if (PhoneInstall.isApp(name, type)) {
@@ -67,12 +67,12 @@ object Sharing {
             BitmapFactory.decodeByteArray(message, start, message.size - start, BitmapFactory.Options().apply { inSampleSize = 2 })
         } else null
         val kind = when {
-            type.startsWith("image/") -> "Photo"
+            type.startsWith("image/") -> "Fotoğraf"
             type.startsWith("video/") -> "Video"
-            type.startsWith("audio/") -> "Recording"
-            else -> "File"
+            type.startsWith("audio/") -> "Kayıt"
+            else -> "Dosya"
         }
-        notify(context, "$kind from iPhone", if (uri == null) "Couldn't save $name" else name, picture)
+        notify(context, "iPhone'dan $kind", if (uri == null) "$name kaydedilemedi" else name, picture)
     }
 
     private fun save(context: Context, name: String, type: String, bytes: ByteArray, offset: Int, length: Int): Uri? {
@@ -99,7 +99,7 @@ object Sharing {
 
     /** After a reset: the settings came back from the iPhone. */
     fun notifyRestored(context: Context) =
-        notify(context, "Settings Restored", "Your watch's Galaxios settings came back from the iPhone.", null)
+        notify(context, "Ayarlar Geri Yüklendi", "Saatinin Galaxios ayarları iPhone'dan geri geldi.", null)
 
     private fun notify(context: Context, title: String, text: String, picture: android.graphics.Bitmap?) {
         val channel = NotificationChannels.channelForCategory(AncsConstants.CATEGORY_OTHER, vibrate = true)

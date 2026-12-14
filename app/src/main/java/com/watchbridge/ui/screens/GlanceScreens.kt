@@ -61,7 +61,7 @@ private fun seconds() = System.currentTimeMillis() / 1000
 fun timeOfDay(context: Context, seconds: Long): String =
     DateFormat.getTimeFormat(context).format(java.util.Date(seconds * 1000))
 
-private fun dayName(seconds: Long): String = if (DateUtils.isToday(seconds * 1000)) "Today" else
+private fun dayName(seconds: Long): String = if (DateUtils.isToday(seconds * 1000)) "Bugün" else
     Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).dayOfWeek
         .getDisplayName(TextStyle.SHORT, Locale.getDefault())
 
@@ -91,9 +91,9 @@ fun WeatherScreen() {
         if (connected && weather?.let { time - it.at > 1800 } != false) PhoneLink.refreshWeather()
     }
     val now = weather
-    WatchList(if (now == null) "Weather" else null, skyColors(now?.now(time)?.second).last()) {
+    WatchList(if (now == null) "Hava Durumu" else null, skyColors(now?.now(time)?.second).last()) {
         if (now == null) {
-            item { Footnote("Turn on Weather in the Galaxios app on your iPhone, under Watch.") }
+            item { Footnote("iPhone'daki Galaxios uygulamasında, Saat bölümünde Hava Durumu'nu aç.") }
         } else {
             item { CurrentWeather(now, time) }
             val hours = now.hours.filter { it.time > time }.take(8)
@@ -116,9 +116,9 @@ fun WeatherScreen() {
             }
             item {
                 Footnote(
-                    "Updated " + DateUtils.getRelativeTimeSpanString(
+                    "Güncellendi: " + DateUtils.getRelativeTimeSpanString(
                         now.at * 1000, time * 1000, DateUtils.MINUTE_IN_MILLIS
-                    ) + "\nWeather data by Open-Meteo.com"
+                    ) + "\nHava verisi: Open-Meteo.com"
                 )
             }
         }
@@ -139,7 +139,7 @@ private fun CurrentWeather(weather: Weather, time: Long) {
             Text(condition.title, style = MaterialTheme.typography.body2, modifier = Modifier.padding(start = 5.dp))
         }
         Text(
-            "H:${weather.high}°  L:${weather.low}°  Feels ${weather.feelsLike}°",
+            "Y:${weather.high}°  D:${weather.low}°  Hissedilen ${weather.feelsLike}°",
             style = MaterialTheme.typography.caption1, modifier = Modifier.padding(bottom = 4.dp)
         )
     }
@@ -188,17 +188,17 @@ fun CalendarScreen() {
     val agenda by PhoneLink.agenda.collectAsState()
     val context = LocalContext.current
     val time = seconds()
-    WatchList("Up Next", SystemColors.Red) {
+    WatchList("Sıradakiler", SystemColors.Red) {
         val shown = agenda
         if (shown == null) {
-            item { Footnote("Turn on Calendar and Reminders in the Galaxios app on your iPhone, under Watch.") }
+            item { Footnote("iPhone'daki Galaxios uygulamasında, Saat bölümünde Takvim ve Anımsatıcılar'ı aç.") }
             return@WatchList
         }
         val events = shown.upcoming(time)
-        if (events.isEmpty() && shown.reminders.isEmpty()) item { Footnote("Nothing coming up") }
+        if (events.isEmpty() && shown.reminders.isEmpty()) item { Footnote("Yaklaşan bir şey yok") }
         items(events) { EventRow(it, context) }
         if (shown.reminders.isNotEmpty()) {
-            item { SectionHeader("Reminders") }
+            item { SectionHeader("Anımsatıcılar") }
             items(shown.reminders, key = { it.id }) { ReminderRow(it, context) }
         }
     }
@@ -229,7 +229,7 @@ private fun ReminderRow(reminder: Agenda.Reminder, context: Context) {
     Platter(padding = PaddingValues(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(38.dp).pressable(connected, "Complete") { PhoneLink.completeReminder(reminder.id) },
+                Modifier.size(38.dp).pressable(connected, "Tamamla") { PhoneLink.completeReminder(reminder.id) },
                 contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.size(22.dp).border(2.dp, Color(reminder.color), CircleShape))

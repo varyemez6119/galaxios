@@ -15,7 +15,7 @@ final class PhoneFinder: ObservableObject {
         guard !isRinging else { return }
         isRinging = true
         onChange?(true)
-        Alerts.show(Self.notification, title: "Here I Am", text: "Your watch is looking for this iPhone.", sound: Self.sound)
+        Alerts.show(Self.notification, title: "Buradayım", text: "Saatin bu iPhone'u arıyor.", sound: Self.sound)
         play()
         timeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(60))

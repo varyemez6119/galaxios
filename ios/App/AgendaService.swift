@@ -53,10 +53,10 @@ final class AgendaService: ObservableObject {
     /// when it's due. Returns what to show on the watch.
     func add(spoken text: String) -> String {
         guard EKEventStore.authorizationStatus(for: .reminder) == .fullAccess else {
-            return "Galaxios may not add reminders. On the iPhone, turn on Calendar and Reminders in Galaxios."
+            return "Galaxios anımsatıcı ekleyemiyor. iPhone'da Galaxios içinde Takvim ve Anımsatıcılar'ı aç."
         }
         let (title, due) = Self.reminder(from: text)
-        guard !title.isEmpty else { return "That had nothing to remind you of." }
+        guard !title.isEmpty else { return "Hatırlatılacak bir şey yoktu." }
         let reminder = EKReminder(eventStore: store)
         reminder.title = title
         reminder.calendar = store.defaultCalendarForNewReminders()
@@ -67,14 +67,14 @@ final class AgendaService: ObservableObject {
         do {
             try store.save(reminder, commit: true)
         } catch {
-            return "The iPhone couldn't add it."
+            return "iPhone ekleyemedi."
         }
         Task { await refresh() }
-        guard let due else { return "Added \u{201C}\(title)\u{201D} to Reminders." }
+        guard let due else { return "\u{201C}\(title)\u{201D} Anımsatıcılar'a eklendi." }
         let calendar = Calendar.current
-        let when = calendar.isDateInToday(due) ? "today" : calendar.isDateInTomorrow(due) ? "tomorrow"
+        let when = calendar.isDateInToday(due) ? "bugün" : calendar.isDateInTomorrow(due) ? "yarın"
             : due.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        return "Added \u{201C}\(title)\u{201D}, \(when) at \(due.formatted(date: .omitted, time: .shortened))."
+        return "\u{201C}\(title)\u{201D} eklendi, \(when) \(due.formatted(date: .omitted, time: .shortened))."
     }
 
     /// The title without "remind me to" and without the date, and the date.

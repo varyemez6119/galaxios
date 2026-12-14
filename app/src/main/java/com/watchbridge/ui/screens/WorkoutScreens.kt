@@ -82,11 +82,11 @@ fun WorkoutListScreen(problem: String?, onStart: (Sport) -> Unit, onOpen: (Long)
         value = withContext(Dispatchers.IO) { store.ids().take(8).mapNotNull(store::load) }
     }
     val units by PhoneLink.units.collectAsState()
-    WatchList("Workout") {
+    WatchList("Antrenman") {
         if (problem != null) item { Footnote(problem, SystemColors.Orange) }
         items(Sport.entries) { sport -> SportCard(sport) { onStart(sport) } }
         if (recent.isNotEmpty()) {
-            item { SectionHeader("Recent") }
+            item { SectionHeader("Son") }
             items(recent) { workout ->
                 NavigationRow(
                     if (workout.distance > 100) "${units.distance(workout.distance.toDouble())} ${units.code}"
@@ -122,21 +122,21 @@ fun ReadyScreen(
         Text(sport.title, style = MaterialTheme.typography.title2, modifier = Modifier.padding(top = 18.dp))
         Text(
             when {
-                live.gps == Gps.SEARCHING -> "Finding GPS…"
-                live.gps == Gps.READY -> "GPS ready"
-                needsPermission -> "Location or sensors aren't allowed"
-                live.heartRate > 0 -> "${live.heartRate} BPM"
-                else -> "Ready when you are"
+                live.gps == Gps.SEARCHING -> "GPS aranıyor…"
+                live.gps == Gps.READY -> "GPS hazır"
+                needsPermission -> "Konum ya da sensörlere izin verilmedi"
+                live.heartRate > 0 -> "${live.heartRate} nabız"
+                else -> "Hazır olduğunda"
             },
             style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center,
             color = if (live.gps == Gps.READY) SystemColors.Green else MaterialTheme.colors.onSurfaceVariant
         )
         Box(
-            Modifier.padding(top = 8.dp).size(if (isSmallWatch) 66.dp else 78.dp).pressable(label = "Start", onClick = onStart)
+            Modifier.padding(top = 8.dp).size(if (isSmallWatch) 66.dp else 78.dp).pressable(label = "Başlat", onClick = onStart)
                 .background(SystemColors.Green, CircleShape),
             contentAlignment = Alignment.Center
-        ) { Text("Start", style = MaterialTheme.typography.title2, color = Color.Black) }
-        Box(Modifier.padding(top = 8.dp)) { CircleButton(R.drawable.ic_close, "Back", size = 34.dp, onClick = onBack) }
+        ) { Text("Başlat", style = MaterialTheme.typography.title2, color = Color.Black) }
+        Box(Modifier.padding(top = 8.dp)) { CircleButton(R.drawable.ic_close, "Geri", size = 34.dp, onClick = onBack) }
     }
 }
 
@@ -162,36 +162,36 @@ fun WorkoutSummaryScreen(id: Long, onDone: () -> Unit) {
         if (hasRoute) item {
             val box = Modifier.fillMaxWidth().aspectRatio(1.3f).clip(PlatterShape).background(SystemColors.Platter)
             val image = map
-            if (image != null) Image(image, "Map of the route", box, contentScale = ContentScale.Crop)
+            if (image != null) Image(image, "Rota haritası", box, contentScale = ContentScale.Crop)
             else Box(box) { RouteView(done.points, Modifier.fillMaxSize().padding(18.dp)) }
         }
         item { Totals(done, units) }
         if (done.heartRates.size > 5) item {
-            ChartCard("Heart Rate") { HeartRateChart(done.points, max, it) }
+            ChartCard("Nabız") { HeartRateChart(done.points, max, it) }
         }
-        if (hasClimbs) item { ChartCard("Elevation") { ElevationChart(done.points, it) } }
+        if (hasClimbs) item { ChartCard("Yükseklik") { ElevationChart(done.points, it) } }
         if (splits.isNotEmpty()) item { SplitsCard(splits, done.sport) }
-        item { Footnote(if (synced) "Saved on your iPhone" else "Goes to your iPhone when it's near") }
-        item { CapsuleButton("Done", null, onClick = onDone) }
+        item { Footnote(if (synced) "iPhone'una kaydedildi" else "iPhone yakına gelince ona gider") }
+        item { CapsuleButton("Bitti", null, onClick = onDone) }
     }
 }
 
 @Composable
 private fun Totals(done: Workout, units: Units) = Platter {
-    SummaryRow("Workout Time", formatDuration(done.active), WorkoutYellow)
+    SummaryRow("Antrenman Süresi", formatDuration(done.active), WorkoutYellow)
     if (done.distance > 10) {
-        SummaryRow("Distance", units.distance(done.distance.toDouble()), SystemColors.Teal, units.code)
+        SummaryRow("Mesafe", units.distance(done.distance.toDouble()), SystemColors.Teal, units.code)
         val speed = done.distance.toDouble() / done.active.coerceAtLeast(1)
         SummaryRow(
-            if (done.sport.showsSpeed) "Avg. Speed" else "Avg. Pace",
+            if (done.sport.showsSpeed) "Ort. Hız" else "Ort. Tempo",
             units.rate(speed, done.sport), SystemColors.Teal, units.rateUnit(done.sport)
         )
     }
     if (done.ascent >= 1) SummaryRow(
-        "Elevation Gain", units.height(done.ascent.toDouble()).toString(), SystemColors.Green, units.heightUnit
+        "Tırmanış", units.height(done.ascent.toDouble()).toString(), SystemColors.Green, units.heightUnit
     )
-    done.averageHeartRate?.let { SummaryRow("Avg. Heart Rate", it.toString(), SystemColors.Red, "BPM") }
-    if (done.calories >= 1) SummaryRow("Calories", done.calories.toInt().toString(), SystemColors.Pink, "kcal")
+    done.averageHeartRate?.let { SummaryRow("Ort. Nabız", it.toString(), SystemColors.Red, "nabız") }
+    if (done.calories >= 1) SummaryRow("Kalori", done.calories.toInt().toString(), SystemColors.Pink, "kcal")
 }
 
 /** A name, and below it the number in its color with a smaller unit in capitals. */

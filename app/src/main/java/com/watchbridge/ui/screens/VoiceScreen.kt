@@ -64,8 +64,8 @@ fun VoiceScreen() {
         val words = text?.trim().orEmpty()
         status = when {
             words.isEmpty() -> null
-            PhoneLink.addReminder(words) -> "Adding “$words”…"
-            else -> "The iPhone app isn't connected."
+            PhoneLink.addReminder(words) -> "“$words” ekleniyor…"
+            else -> "iPhone uygulaması bağlı değil."
         }
     }
 
@@ -83,13 +83,13 @@ fun VoiceScreen() {
         PhoneLink.clearReminderAnswer()
         // The watch's own input, with voice and keyboard, as for replies; plain dictation if it has none
         try {
-            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Remind me to…").build()
+            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Bana hatırlat…").build()
             keyboard.launch(Intent(WEAR_REMOTE_INPUT).putExtra(WEAR_REMOTE_INPUTS, arrayOf(input)))
         } catch (_: ActivityNotFoundException) {
             speech.launch(
                 Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_PROMPT, "Remind me to…")
+                    .putExtra(RecognizerIntent.EXTRA_PROMPT, "Bana hatırlat…")
             )
         }
     }
@@ -98,43 +98,43 @@ fun VoiceScreen() {
         if (recording) {
             recording = false
             val done = memo.stop() ?: run {
-                status = "Nothing was recorded."
+                status = "Hiçbir şey kaydedilmedi."
                 return
             }
             if (!connected) {
-                status = "Kept on the watch, in Music. Send it from Share when the iPhone is near."
+                status = "Saatte, Müzik'te saklandı. iPhone yakındayken Paylaş'tan gönder."
                 return
             }
-            status = "Sending to the iPhone…"
+            status = "iPhone'a gönderiliyor…"
             scope.launch {
                 status = if (PhoneLink.sendFile(done.name, VoiceMemo.TYPE, done.bytes)) {
-                    "Sent. It's in Files on the iPhone, and in Music here."
+                    "Gönderildi. iPhone'da Dosyalar'da, burada Müzik'te."
                 } else {
-                    "Kept on the watch, in Music. Send it from Share when the iPhone is near."
+                    "Saatte, Müzik'te saklandı. iPhone yakındayken Paylaş'tan gönder."
                 }
             }
         } else {
             recording = memo.start()
             seconds = 0
-            status = if (recording) null else "The microphone isn't available."
+            status = if (recording) null else "Mikrofon kullanılamıyor."
         }
     }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) record() else status = "Galaxios may not use the microphone."
+        if (granted) record() else status = "Galaxios mikrofonu kullanamıyor."
     }
 
-    WatchList("Voice", SystemColors.Orange) {
-        if (!connected) item { Footnote("Open Galaxios on the iPhone to reach it.", SystemColors.Orange) }
-        item { SectionHeader("Reminders") }
-        item { CapsuleButton("Remind Me", icon = R.drawable.ic_mic, enabled = connected) { listen() } }
+    WatchList("Ses", SystemColors.Orange) {
+        if (!connected) item { Footnote("Ulaşmak için iPhone'da Galaxios'u aç.", SystemColors.Orange) }
+        item { SectionHeader("Anımsatıcılar") }
+        item { CapsuleButton("Bana Hatırlat", icon = R.drawable.ic_mic, enabled = connected) { listen() } }
         val shown = answer ?: status?.takeUnless { recording }
         shown?.let { item { Footnote(it) } }
-        item { Footnote("Say what and when, like “call Omar tomorrow at 5”. It goes to Reminders on the iPhone.") }
+        item { Footnote("Ne ve ne zaman olduğunu söyle, ör. “yarın 5'te Ömer'i ara”. iPhone'da Anımsatıcılar'a gider.") }
 
-        item { SectionHeader("Voice Memo") }
+        item { SectionHeader("Sesli Not") }
         item {
             CapsuleButton(
-                if (recording) "Stop  %d:%02d".format(seconds / 60, seconds % 60) else "Record",
+                if (recording) "Durdur  %d:%02d".format(seconds / 60, seconds % 60) else "Kaydet",
                 color = SystemColors.Red, icon = if (recording) R.drawable.ic_pause else R.drawable.ic_mic
             ) {
                 if (recording || ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
@@ -142,6 +142,6 @@ fun VoiceScreen() {
                 ) record() else microphone.launch(Manifest.permission.RECORD_AUDIO)
             }
         }
-        item { Footnote("Memos go to Files on the iPhone, in Galaxios, and stay in Music on the watch.") }
+        item { Footnote("Notlar iPhone'da Dosyalar > Galaxios'a gider, saatte Müzik'te kalır.") }
     }
 }

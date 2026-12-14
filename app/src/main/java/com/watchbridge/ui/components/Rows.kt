@@ -131,7 +131,7 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().semantics { stateDescription = if (checked) "On" else "Off" }
+        Modifier.fillMaxWidth().semantics { stateDescription = if (checked) "Açık" else "Kapalı" }
             .pressable(role = Role.Switch) { onCheckedChange(!checked) }
             .background(SystemColors.Platter, PlatterShape)
             .defaultMinSize(minHeight = 48.dp).padding(start = 14.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),

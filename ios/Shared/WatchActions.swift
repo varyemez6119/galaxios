@@ -10,13 +10,13 @@ enum WatchActions {
 }
 
 struct WatchNotNear: Error, CustomLocalizedStringResourceConvertible {
-    var localizedStringResource: LocalizedStringResource { "Your watch isn't connected right now." }
+    var localizedStringResource: LocalizedStringResource { "Saatin şu an bağlı değil." }
 }
 
 /// A LiveActivityIntent, since those always run in the app, where the Bluetooth link is.
 struct FindWatchIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Find My Watch"
-    static let description = IntentDescription("Plays a loud sound on your Galaxy Watch.")
+    static let title: LocalizedStringResource = "Saatimi Bul"
+    static let description = IntentDescription("Galaxy Watch'unda yüksek ses çalar.")
 
     @MainActor
     func perform() async throws -> some IntentResult {

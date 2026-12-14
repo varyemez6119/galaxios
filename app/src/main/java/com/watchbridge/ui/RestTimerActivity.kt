@@ -121,7 +121,7 @@ private fun RestTimerScreen(onKeepScreenOn: (Boolean) -> Unit) {
         running = true
     }
     val last = remember { RestTimer.lastDurationSeconds(context) }
-    WatchList("Rest Timer", SystemColors.Orange) {
+    WatchList("Dinlenme Sayacı", SystemColors.Orange) {
         // Round choices, two by two, as in the Timers app
         items(RestTimer.PRESETS_S.chunked(2)) { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -129,7 +129,7 @@ private fun RestTimerScreen(onKeepScreenOn: (Boolean) -> Unit) {
             }
         }
         if (last !in RestTimer.PRESETS_S) item {
-            CapsuleButton("Repeat ${formatTime(last * 1000L)}", SystemColors.Orange) { start(last) }
+            CapsuleButton("Tekrarla ${formatTime(last * 1000L)}", SystemColors.Orange) { start(last) }
         }
     }
 }
@@ -157,9 +157,9 @@ private fun Countdown(remainingMs: Long, totalMs: Long, onMore: () -> Unit, onCa
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(formatTime(remainingMs), style = NumberStyle.copy(fontSize = 46.sp))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CircleButton(R.drawable.ic_close, "Cancel", size = 46.dp, onClick = onCancel)
+            CircleButton(R.drawable.ic_close, "İptal", size = 46.dp, onClick = onCancel)
             Box(
-                Modifier.size(46.dp).pressable(label = "15 seconds more", onClick = onMore)
+                Modifier.size(46.dp).pressable(label = "15 saniye daha", onClick = onMore)
                     .background(SystemColors.Orange.copy(alpha = 0.28f), CircleShape),
                 contentAlignment = Alignment.Center
             ) { Text("+15", style = MaterialTheme.typography.button, color = SystemColors.Orange) }

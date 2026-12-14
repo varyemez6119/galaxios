@@ -152,8 +152,8 @@ enum Training {
     }
 
     static let runDistances: [(String, Double)] = [
-        ("400 m", 400), ("1 km", 1000), ("1 mile", 1609.344), ("5 km", 5000), ("10 km", 10_000),
-        ("Half Marathon", 21_097.5), ("Marathon", 42_195)
+        ("400 m", 400), ("1 km", 1000), ("1 mil", 1609.344), ("5 km", 5000), ("10 km", 10_000),
+        ("Yarı Maraton", 21_097.5), ("Maraton", 42_195)
     ]
     static let rideDistances: [(String, Double)] = [
         ("5 km", 5000), ("10 km", 10_000), ("20 km", 20_000), ("40 km", 40_000), ("100 km", 100_000)
@@ -171,9 +171,9 @@ enum Training {
             guard let best = group.max(by: { value($0) < value($1) }), value(best) > 0 else { return }
             records.append(PersonalRecord(title: title, value: text(best), workout: best.id, date: best.startDate))
         }
-        longest(running ? "Longest Run" : "Longest Ride", \.distance) { "\(units.distance($0.distance)) \(units.name)" }
-        longest("Longest Time", { Double($0.active) }) { $0.active.clock }
-        longest("Biggest Climb", \.ascent) { "\(units.heightText($0.ascent)) \(units.heightName)" }
+        longest(running ? "En Uzun Koşu" : "En Uzun Sürüş", \.distance) { "\(units.distance($0.distance)) \(units.name)" }
+        longest("En Uzun Süre", { Double($0.active) }) { $0.active.clock }
+        longest("En Büyük Tırmanış", \.ascent) { "\(units.heightText($0.ascent)) \(units.heightName)" }
         return records
     }
 }

@@ -85,7 +85,7 @@ object HealthRecorder {
             val sleep = activity &&
                 UserActivityState.USER_ACTIVITY_ASLEEP in capabilities.supportedUserActivityStates
             if (types.isEmpty() && !sleep) {
-                _problem.value = "Allow the health permissions first"
+                _problem.value = "Önce sağlık izinlerini ver"
                 return
             }
 
@@ -102,7 +102,7 @@ object HealthRecorder {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Couldn't set up recording", e)
-            _problem.value = "The watch's health service refused: ${e.message}"
+            _problem.value = "Saatin sağlık servisi reddetti: ${e.message}"
         }
     }
 }

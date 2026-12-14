@@ -50,12 +50,12 @@ enum DataExport {
         let time = ISO8601DateFormatter()
         let rows = records.map { record in
             let kind: (name: String, unit: String) = switch record.type {
-            case .steps: ("Steps", "count")
-            case .distance: ("Distance", "m")
-            case .floors: ("Flights Climbed", "count")
-            case .heartRate: ("Heart Rate", "BPM")
-            case .sleep: ("Sleep", "s")
-            case .calories: ("Total Energy", "kcal")
+            case .steps: ("Adım", "count")
+            case .distance: ("Mesafe", "m")
+            case .floors: ("Çıkılan Kat", "count")
+            case .heartRate: ("Nabız", "nabız")
+            case .sleep: ("Uyku", "s")
+            case .calories: ("Toplam Enerji", "kcal")
             }
             let value = record.type == .sleep ? "\(record.duration)" : number(Double(record.value))
             return "\(kind.name),\(time.string(from: record.startDate)),\(time.string(from: record.endDate)),\(value),\(kind.unit)"
@@ -90,14 +90,14 @@ struct ExportRow: View {
             Task { await export() }
         } label: {
             HStack {
-                IconLabel("Export All Data", symbol: "square.and.arrow.up", color: .blue)
+                IconLabel("Tüm Verileri Dışa Aktar", symbol: "square.and.arrow.up", color: .blue)
                 Spacer()
                 if isWorking { ProgressView() }
             }
         }
         .disabled(isWorking)
         .sheet(item: $file) { ShareSheet(file: $0.url).presentationDetents([.medium, .large]) }
-        .alert("Couldn't Export", isPresented: $hasFailed) {} message: { Text("Check that your iPhone has free space.") }
+        .alert("Dışa Aktarılamadı", isPresented: $hasFailed) {} message: { Text("iPhone'unda boş alan olduğundan emin ol.") }
     }
 
     private func export() async {

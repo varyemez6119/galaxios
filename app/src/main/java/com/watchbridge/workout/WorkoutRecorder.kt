@@ -152,7 +152,7 @@ object WorkoutRecorder {
             client.setUpdateCallback(callback)
             val tracked = client.getCurrentExerciseInfoAsync().await().exerciseTrackedStatus
             if (tracked == ExerciseTrackedStatus.OTHER_APP_IN_PROGRESS) {
-                fail("Another app is recording a workout. End it there first.")
+                fail("Başka bir uygulama antrenman kaydediyor. Önce orada bitir.")
                 return@withLock false
             }
             val offered = client.getCapabilitiesAsync().await().typeToCapabilities
@@ -195,7 +195,7 @@ object WorkoutRecorder {
             true
         } catch (e: Exception) {
             Log.e(TAG, "Couldn't start", e)
-            fail("Couldn't start the workout. Try again.")
+            fail("Antrenman başlatılamadı. Tekrar dene.")
             false
         }
     }

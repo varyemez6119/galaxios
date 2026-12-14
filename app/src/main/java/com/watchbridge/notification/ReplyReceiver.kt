@@ -35,7 +35,7 @@ class ReplyReceiver : BroadcastReceiver() {
             try {
                 val address = addressOf(app, sender)
                 if (address == null) {
-                    failed(app, sender, "$sender isn't in the contacts on the watch. Open Phone in Galaxios to update them.")
+                    failed(app, sender, "$sender saatteki kişilerde yok. Güncellemek için Galaxios'ta Telefon'u aç.")
                     return@launch
                 }
                 MessageSender.send(app, address, sender, text)
@@ -45,7 +45,7 @@ class ReplyReceiver : BroadcastReceiver() {
                 failed(
                     app, sender,
                     if (e is com.watchbridge.classic.ObexSession.ObexException && e.isRefused) ALLOW_HINT
-                    else "The iPhone didn't answer. Try again near it."
+                    else "iPhone yanıt vermedi. Yanındayken tekrar dene."
                 )
             } finally {
                 pending.finish()
@@ -71,7 +71,7 @@ class ReplyReceiver : BroadcastReceiver() {
         )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_galaxios)
-            .setContentTitle("Not sent to $sender")
+            .setContentTitle("$sender kişisine gönderilemedi")
             .setContentText(reason)
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setAutoCancel(true)
@@ -87,9 +87,9 @@ class ReplyReceiver : BroadcastReceiver() {
         private const val FAILED_ID = 7
 
         const val ALLOW_HINT =
-            "On the iPhone, open Settings > Bluetooth, tap ⓘ next to the watch and turn on Show Notifications."
+            "iPhone'da Ayarlar > Bluetooth'u aç, saatin yanındaki ⓘ'ye dokun ve Bildirimleri Göster'i aç."
 
-        private val QUICK_REPLIES = arrayOf("OK", "On my way", "Can't talk now", "Call you later", "Thanks!", "👍")
+        private val QUICK_REPLIES = arrayOf("Tamam", "Yoldayım", "Şu an konuşamam", "Sonra ararım", "Teşekkürler!", "👍")
 
         fun action(context: Context, notifId: Int, conversationKey: String, sender: String): NotificationCompat.Action {
             val intent = Intent(context, ReplyReceiver::class.java)
@@ -100,8 +100,8 @@ class ReplyReceiver : BroadcastReceiver() {
             val pending = PendingIntent.getBroadcast(
                 context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
-            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Reply").setChoices(QUICK_REPLIES).build()
-            return NotificationCompat.Action.Builder(R.drawable.ic_galaxios, "Reply", pending)
+            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Yanıtla").setChoices(QUICK_REPLIES).build()
+            return NotificationCompat.Action.Builder(R.drawable.ic_galaxios, "Yanıtla", pending)
                 .addRemoteInput(input)
                 .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
                 .setShowsUserInterface(false)

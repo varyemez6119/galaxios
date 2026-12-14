@@ -44,13 +44,13 @@ struct StepsWidgetView: View {
             .gaugeStyle(.accessoryCircular)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Label("\(entry.steps.formatted()) steps", systemImage: "figure.walk").font(.headline).lineLimit(1)
+                Label("\(entry.steps.formatted()) adım", systemImage: "figure.walk").font(.headline).lineLimit(1)
                 Gauge(value: progress) { EmptyView() }.gaugeStyle(.accessoryLinearCapacity)
-                Text("of \(entry.goal.formatted())").font(.caption)
+                Text("/ \(entry.goal.formatted())").font(.caption)
             }
             .widgetAccentable()
         case .accessoryInline:
-            Label("\(entry.steps.formatted()) steps", systemImage: "figure.walk")
+            Label("\(entry.steps.formatted()) adım", systemImage: "figure.walk")
         default:
             SmallStepsView(steps: entry.steps, goal: entry.goal)
         }
@@ -63,8 +63,8 @@ struct StepsWidget: Widget {
             StepsWidgetView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("Steps")
-        .description("Today's steps from your Galaxy Watch, and how far your goal is.")
+        .configurationDisplayName("Adım")
+        .description("Galaxy Watch'undan bugünkü adımlar ve hedefine ne kadar kaldığı.")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

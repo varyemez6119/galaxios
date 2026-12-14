@@ -46,18 +46,18 @@ enum PrayerMethod: String, Codable, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .muslimWorldLeague: "Muslim World League"
-        case .ummAlQura: "Umm al-Qura, Makkah"
-        case .dubai: "UAE"
-        case .qatar: "Qatar"
-        case .kuwait: "Kuwait"
-        case .egyptian: "Egypt"
-        case .karachi: "Karachi"
+        case .muslimWorldLeague: "Dünya Müslüman Birliği"
+        case .ummAlQura: "Ümmü'l-Kura, Mekke"
+        case .dubai: "BAE"
+        case .qatar: "Katar"
+        case .kuwait: "Kuveyt"
+        case .egyptian: "Mısır"
+        case .karachi: "Karaçi"
         case .turkey: "Türkiye (Diyanet)"
-        case .singapore: "Singapore, Malaysia, Indonesia"
-        case .tehran: "Tehran"
-        case .northAmerica: "North America (ISNA)"
-        case .moonsightingCommittee: "Moonsighting Committee"
+        case .singapore: "Singapur, Malezya, Endonezya"
+        case .tehran: "Tahran"
+        case .northAmerica: "Kuzey Amerika (ISNA)"
+        case .moonsightingCommittee: "Hilal Gözlem Komitesi"
         }
     }
 
@@ -104,12 +104,12 @@ struct PrayerDay {
 
         var title: String {
             switch self {
-            case .fajr: "Fajr"
-            case .sunrise: "Sunrise"
-            case .dhuhr: "Dhuhr"
-            case .asr: "Asr"
-            case .maghrib: "Maghrib"
-            case .isha: "Isha"
+            case .fajr: "İmsak"
+            case .sunrise: "Güneş"
+            case .dhuhr: "Öğle"
+            case .asr: "İkindi"
+            case .maghrib: "Akşam"
+            case .isha: "Yatsı"
             }
         }
 
@@ -175,7 +175,7 @@ struct DailyVerse: Codable, Equatable {
     var reference: String
 
     static let example = DailyVerse(
-        day: "", arabic: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", english: "For indeed, with hardship [will be] ease.",
+        day: "", arabic: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", english: "Şüphesiz güçlükle beraber bir kolaylık vardır.",
         reference: "Ash-Sharh 94:5"
     )
 
@@ -224,7 +224,7 @@ struct DailyVerse: Codable, Equatable {
         let day = dayKey(now)
         if let saved = saved(), saved.day == day { return saved }
         let reference = reference(for: now)
-        guard let url = URL(string: "https://api.alquran.cloud/v1/ayah/\(reference)/editions/quran-uthmani,en.sahih"),
+        guard let url = URL(string: "https://api.alquran.cloud/v1/ayah/\(reference)/editions/quran-uthmani,tr.diyanet"),
               let response = try? await URLSession.shared.data(from: url),
               var verse = parse(response.0) else { return saved() }
         verse.day = day
@@ -238,7 +238,7 @@ struct DailyVerse: Codable, Equatable {
         func text(_ edition: String) -> String? {
             editions.first { ($0["edition"] as? [String: Any])?["identifier"] as? String == edition }?["text"] as? String
         }
-        guard let arabic = text("quran-uthmani"), let english = text("en.sahih"),
+        guard let arabic = text("quran-uthmani"), let english = text("tr.diyanet"),
               let first = editions.first, let surah = first["surah"] as? [String: Any],
               let name = surah["englishName"] as? String, let number = surah["number"] as? Int,
               let ayah = first["numberInSurah"] as? Int else { return nil }

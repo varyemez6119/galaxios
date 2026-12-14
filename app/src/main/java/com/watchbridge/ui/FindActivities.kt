@@ -41,8 +41,8 @@ class FindWatchActivity : ComponentActivity() {
                 val ringing by WatchRinger.ringing.collectAsState()
                 LaunchedEffect(ringing) { if (!ringing) finish() }
                 BigButton(
-                    "Here I am", "Your iPhone is looking for this watch",
-                    R.drawable.ic_check, "Stop", SystemColors.Green
+                    "Buradayım", "iPhone'un bu saati arıyor",
+                    R.drawable.ic_check, "Durdur", SystemColors.Green
                 ) { WatchRinger.stop(this) }
             }
         }
@@ -58,14 +58,14 @@ class FindPhoneActivity : ComponentActivity() {
                 val connected by PhoneLink.connected.collectAsState()
                 val ringing by PhoneLink.phoneRinging.collectAsState()
                 BigButton(
-                    "Find iPhone",
+                    "iPhone'u Bul",
                     when {
-                        !connected -> "Your iPhone is out of reach, or its Galaxios app is closed"
-                        ringing -> "Playing a sound on your iPhone"
-                        else -> "Plays a loud sound, even when it's silent"
+                        !connected -> "iPhone'un menzil dışında ya da Galaxios uygulaması kapalı"
+                        ringing -> "iPhone'unda ses çalınıyor"
+                        else -> "Sessizdeyken bile yüksek ses çalar"
                     },
                     if (ringing) R.drawable.ic_close else R.drawable.ic_find,
-                    if (ringing) "Stop" else "Play Sound",
+                    if (ringing) "Durdur" else "Ses Çal",
                     if (ringing) SystemColors.Red else SystemColors.Green,
                     enabled = connected
                 ) { PhoneLink.findPhone(!ringing) }

@@ -36,7 +36,7 @@ class ReconnectActivity : Activity() {
             )
             val connected =
                 WatchBridgeService.stateMachine?.state?.value == ConnectionStateMachine.State.READY
-            Toast.makeText(this, if (connected) "Using iPhone" else "Reconnecting…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (connected) "iPhone kullanılıyor" else "Yeniden bağlanıyor…", Toast.LENGTH_SHORT).show()
         } else {
             // Not paired yet, or permissions missing: the app walks the user through it
             startActivity(Intent(this, MainActivity::class.java))

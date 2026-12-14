@@ -10,26 +10,26 @@ enum Sport: UInt8, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .run: "Outdoor Run"
-        case .walk: "Outdoor Walk"
-        case .ride: "Outdoor Cycle"
-        case .hike: "Hiking"
-        case .treadmill: "Indoor Run"
-        case .spin: "Indoor Cycle"
-        case .strength: "Strength"
+        case .run: "Açık Hava Koşu"
+        case .walk: "Açık Hava Yürüyüş"
+        case .ride: "Açık Hava Bisiklet"
+        case .hike: "Doğa Yürüyüşü"
+        case .treadmill: "Kapalı Alan Koşu"
+        case .spin: "Kapalı Alan Bisiklet"
+        case .strength: "Kuvvet"
         case .hiit: "HIIT"
         case .yoga: "Yoga"
-        case .other: "Workout"
+        case .other: "Antrenman"
         }
     }
 
     /// As in "Morning Run".
     var noun: String {
         switch self {
-        case .run, .treadmill: "Run"
-        case .walk: "Walk"
-        case .ride, .spin: "Ride"
-        case .hike: "Hike"
+        case .run, .treadmill: "Koşusu"
+        case .walk: "Yürüyüşü"
+        case .ride, .spin: "Bisikleti"
+        case .hike: "Doğa Yürüyüşü"
         default: title
         }
     }
@@ -166,11 +166,11 @@ extension Workout {
     /// "Morning Run", like the name Strava would give it.
     var defaultName: String {
         let part = switch Calendar.current.component(.hour, from: startDate) {
-        case 4..<11: "Morning"
-        case 11..<14: "Lunch"
-        case 14..<18: "Afternoon"
-        case 18..<22: "Evening"
-        default: "Night"
+        case 4..<11: "Sabah"
+        case 11..<14: "Öğle"
+        case 14..<18: "Öğleden Sonra"
+        case 18..<22: "Akşam"
+        default: "Gece"
         }
         return "\(part) \(sport.noun)"
     }
@@ -296,7 +296,7 @@ extension Workout {
 }
 
 enum HeartZone {
-    static let names = ["Warm Up", "Easy", "Aerobic", "Threshold", "Maximum"]
+    static let names = ["Isınma", "Hafif", "Aerobik", "Eşik", "Maksimum"]
     static let colors: [Color] = [.blue, .teal, .green, .orange, .red]
     private static let limits = [0.6, 0.7, 0.8, 0.9]
 
@@ -307,9 +307,9 @@ enum HeartZone {
     static func range(_ index: Int, max: Int) -> String {
         func limit(_ i: Int) -> Int { Int((Double(max) * limits[i]).rounded(.up)) }
         switch index {
-        case 0: return "under \(limit(0)) BPM"
-        case 4: return "\(limit(3)) BPM and up"
-        default: return "\(limit(index - 1))–\(limit(index) - 1) BPM"
+        case 0: return "\(limit(0)) nabız altı"
+        case 4: return "\(limit(3)) nabız ve üzeri"
+        default: return "\(limit(index - 1))–\(limit(index) - 1) nabız"
         }
     }
 }

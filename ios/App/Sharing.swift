@@ -17,8 +17,8 @@ enum Sharing {
         case notNear, tooLarge
         var localizedStringResource: LocalizedStringResource {
             switch self {
-            case .notNear: "Your watch isn't connected. Open Galaxios on it and try again."
-            case .tooLarge: "That file is too large to send over Bluetooth. Files up to 16 MB can be sent."
+            case .notNear: "Saatin bağlı değil. Saatte Galaxios'u açıp tekrar dene."
+            case .tooLarge: "Dosya Bluetooth ile göndermek için çok büyük. En fazla 16 MB gönderilebilir."
             }
         }
     }
@@ -37,7 +37,7 @@ enum Sharing {
         guard bytes.count >= 3 + size,
               let header = try? JSONSerialization.jsonObject(with: Data(bytes[3..<3 + size])) as? [String: Any]
         else { return nil }
-        let name = (header["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "File"
+        let name = (header["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Dosya"
         return (name.replacingOccurrences(of: "/", with: "_"), header["type"] as? String ?? "", Data(bytes[(3 + size)...]))
     }
 
@@ -81,7 +81,7 @@ enum Sharing {
     @MainActor
     static func receive(text: String) {
         UIPasteboard.general.string = text
-        Alerts.show(Alerts.shared, title: "Copied from Watch", text: text, sound: .default)
+        Alerts.show(Alerts.shared, title: "Saatten Kopyalandı", text: text, sound: .default)
     }
 
     /// Photos go to Photos, the rest to Galaxios in the Files app.
@@ -99,7 +99,7 @@ enum Sharing {
                     PHAssetCreationRequest.forAsset().addResource(with: isVideo ? .video : .photo, data: file.data, options: nil)
                 }
             }
-            Alerts.show(Alerts.shared, title: isVideo ? "Video from Watch" : "Photo from Watch", text: "Saved to Photos.")
+            Alerts.show(Alerts.shared, title: isVideo ? "Saatten Video" : "Saatten Fotoğraf", text: "Fotoğraflar'a kaydedildi.")
         } else {
             saveToFiles(file.name, file.data)
         }
@@ -117,7 +117,7 @@ enum Sharing {
             number += 1
         }
         try? data.write(to: url)
-        Alerts.show(Alerts.shared, title: "File from Watch", text: "\(url.lastPathComponent) is in Files > On My iPhone > Galaxios.")
+        Alerts.show(Alerts.shared, title: "Saatten Dosya", text: "\(url.lastPathComponent), Dosyalar > iPhone'umda > Galaxios içinde.")
     }
 }
 

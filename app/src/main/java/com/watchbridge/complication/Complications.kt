@@ -93,7 +93,7 @@ class StepsComplication : PhoneComplication() {
     override fun getPreviewData(type: ComplicationType) = steps(type, 6240, 8000)
 
     private fun steps(type: ComplicationType, count: Int, goal: Int): ComplicationData? {
-        val description = text("$count of $goal steps")
+        val description = text("$count / $goal adım")
         val tap = open(Intent(this, MainActivity::class.java))
         // Five digits don't fit everywhere
         val short = text(if (count < 10_000) count.toString() else "%.1fk".format(count / 1000f))
@@ -120,7 +120,7 @@ class HeartRateComplication : PhoneComplication() {
 
     private fun heart(type: ComplicationType, bpm: Int): ComplicationData? =
         if (type != ComplicationType.SHORT_TEXT) null
-        else ShortTextComplicationData.Builder(text("$bpm"), text("Heart rate $bpm"))
+        else ShortTextComplicationData.Builder(text("$bpm"), text("Nabız $bpm"))
             .setMonochromaticImage(image(R.drawable.ic_health))
             .setTapAction(open(Intent(this, MainActivity::class.java))).build()
 }
@@ -138,14 +138,14 @@ class WeatherComplication : PhoneComplication() {
     private fun weather(
         type: ComplicationType, temperature: Int, condition: Condition, high: Int, low: Int
     ): ComplicationData? {
-        val description = text("$temperature degrees, ${condition.title}")
+        val description = text("$temperature derece, ${condition.title}")
         val tap = open(GlanceActivity.intent(this, calendar = false))
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("$temperature°"), description)
                 .setMonochromaticImage(image(condition.icon)).setTapAction(tap).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text("$temperature° ${condition.title}"), description
-            ).setTitle(text("H:$high° L:$low°")).setMonochromaticImage(image(condition.icon)).setTapAction(tap).build()
+            ).setTitle(text("Y:$high° D:$low°")).setMonochromaticImage(image(condition.icon)).setTapAction(tap).build()
             else -> null
         }
     }
@@ -158,17 +158,17 @@ class NextEventComplication : PhoneComplication() {
     }
 
     override fun getPreviewData(type: ComplicationType) =
-        event(type, Agenda.Event("Lunch with Sam", "", System.currentTimeMillis() / 1000 + 3600, 0, false, 0))
+        event(type, Agenda.Event("Ali ile öğle yemeği", "", System.currentTimeMillis() / 1000 + 3600, 0, false, 0))
 
     private fun event(type: ComplicationType, next: Agenda.Event?): ComplicationData? {
         val tap = open(GlanceActivity.intent(this, calendar = true))
         val time = next?.let { timeOfDay(this, it.start) } ?: ""
-        val description = text(next?.let { "${it.title}, $time" } ?: "No upcoming events")
+        val description = text(next?.let { "${it.title}, $time" } ?: "Yaklaşan etkinlik yok")
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time.ifEmpty { "Free" }), description)
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time.ifEmpty { "Boş" }), description)
                 .setMonochromaticImage(image(R.drawable.ic_calendar)).setTapAction(tap).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text(next?.title ?: "No upcoming events"), description
+                text(next?.title ?: "Yaklaşan etkinlik yok"), description
             ).apply { if (next != null) setTitle(text(time)) }
                 .setMonochromaticImage(image(R.drawable.ic_calendar)).setTapAction(tap).build()
             else -> null

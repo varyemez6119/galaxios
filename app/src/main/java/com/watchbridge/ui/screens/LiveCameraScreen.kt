@@ -81,25 +81,25 @@ fun LiveCameraScreen() {
         val image = preview
         if (state == PhoneLink.Camera.ON && image != null) {
             Image(
-                image.asImageBitmap(), "What the iPhone sees", Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                image.asImageBitmap(), "iPhone'un gördüğü", Modifier.fillMaxSize(), contentScale = ContentScale.Crop
             )
             if (countdown > 0) Text("$countdown", style = NumberStyle.copy(fontSize = 70.sp))
             // Photo or video, like the iPhone's own camera; the time while recording
             Text(
-                if (recording) "%d:%02d".format(seconds / 60, seconds % 60) else if (video) "VIDEO" else "PHOTO",
+                if (recording) "%d:%02d".format(seconds / 60, seconds % 60) else if (video) "VİDEO" else "FOTO",
                 style = MaterialTheme.typography.caption2, color = if (video && !recording) SystemColors.Yellow else Color.White,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
                     .background(if (recording) SystemColors.Red else Color.Black.copy(alpha = 0.55f), CircleShape)
-                    .clickable(enabled = !recording, onClickLabel = if (video) "Take photos" else "Record video") { video = !video }
+                    .clickable(enabled = !recording, onClickLabel = if (video) "Fotoğraf çek" else "Video kaydet") { video = !video }
                     .padding(horizontal = 10.dp, vertical = 3.dp)
             )
         } else {
             Text(
                 when {
-                    !connected -> "Your iPhone is out of reach"
-                    state == PhoneLink.Camera.TAP_PHONE -> "Tap the notification on your iPhone to open the camera"
-                    state == PhoneLink.Camera.NOT_ALLOWED -> "Allow the camera for Galaxios in your iPhone's Settings"
-                    else -> "Opening the camera on your iPhone…"
+                    !connected -> "iPhone'un menzil dışında"
+                    state == PhoneLink.Camera.TAP_PHONE -> "Kamerayı açmak için iPhone'undaki bildirime dokun"
+                    state == PhoneLink.Camera.NOT_ALLOWED -> "iPhone Ayarları'nda Galaxios için kameraya izin ver"
+                    else -> "iPhone'unda kamera açılıyor…"
                 },
                 style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 34.dp)
@@ -110,17 +110,17 @@ fun LiveCameraScreen() {
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             val on = state == PhoneLink.Camera.ON
-            SmallButton(R.drawable.ic_timer, "Timer", on && !video) { countdown = if (countdown > 0) 0 else 3 }
+            SmallButton(R.drawable.ic_timer, "Zamanlayıcı", on && !video) { countdown = if (countdown > 0) 0 else 3 }
             Box(
                 Modifier.size(54.dp).border(3.dp, Color.White, CircleShape).padding(if (recording) 15.dp else 6.dp)
                     .clip(if (recording) RoundedCornerShape(5.dp) else CircleShape)
                     .background(if (!on) Color.Gray else if (video) SystemColors.Red else Color.White)
-                    .clickable(enabled = on, onClickLabel = if (!video) "Take photo" else if (recording) "Stop recording" else "Record video") {
+                    .clickable(enabled = on, onClickLabel = if (!video) "Fotoğraf çek" else if (recording) "Kaydı durdur" else "Video kaydet") {
                         if (video) PhoneLink.recordVideo(!recording) else PhoneLink.takePhoto()
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
             )
-            SmallButton(R.drawable.ic_swap, "Switch camera", on && !recording) { PhoneLink.flipCamera() }
+            SmallButton(R.drawable.ic_swap, "Kamerayı değiştir", on && !recording) { PhoneLink.flipCamera() }
         }
     }
 }

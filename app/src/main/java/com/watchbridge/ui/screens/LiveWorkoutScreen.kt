@@ -134,7 +134,7 @@ private fun SplitBanner(split: WorkoutRecorder.Split, sport: Sport, units: Units
             style = NumberStyle.copy(fontSize = 44.sp), color = WorkoutYellow
         )
         Text(
-            if (sport.showsSpeed) units.speedUnit else "Split pace",
+            if (sport.showsSpeed) units.speedUnit else "Aralık temposu",
             style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant
         )
     }
@@ -155,10 +155,10 @@ private fun Numbers(live: WorkoutRecorder.Live, seconds: Int) {
             ) { Icon(painterResource(live.sport.icon), null, Modifier.size(14.dp), tint = live.sport.color) }
             Text(
                 when {
-                    live.autoPaused -> "Auto-paused"
-                    paused -> "Paused"
-                    live.phase == Phase.ENDING -> "Saving…"
-                    live.gps == Gps.SEARCHING -> "Finding GPS…"
+                    live.autoPaused -> "Otomatik duraklatıldı"
+                    paused -> "Duraklatıldı"
+                    live.phase == Phase.ENDING -> "Kaydediliyor…"
+                    live.gps == Gps.SEARCHING -> "GPS aranıyor…"
                     else -> live.sport.title
                 },
                 style = MaterialTheme.typography.caption1,
@@ -180,7 +180,7 @@ private fun Numbers(live: WorkoutRecorder.Live, seconds: Int) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (live.heartRate > 0) live.heartRate.toString() else "--", style = NumberStyle)
             Icon(
-                painterResource(R.drawable.ic_health), "BPM", Modifier.padding(start = 4.dp).size(17.dp),
+                painterResource(R.drawable.ic_health), "nabız", Modifier.padding(start = 4.dp).size(17.dp),
                 tint = if (live.heartRate > 0) ZoneColors[zone] else SystemColors.Gray
             )
             if (live.heartRate > 0) {
@@ -220,9 +220,9 @@ private fun Controls(live: WorkoutRecorder.Live, onPause: () -> Unit, onResume: 
         Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ControlButton("End", R.drawable.ic_close, SystemColors.Red, live.isRunning, onEnd)
-        if (live.phase == Phase.PAUSED) ControlButton("Resume", R.drawable.ic_play, SystemColors.Green, true, onResume)
-        else ControlButton("Pause", R.drawable.ic_pause, WorkoutYellow, live.isRunning, onPause)
+        ControlButton("Bitir", R.drawable.ic_close, SystemColors.Red, live.isRunning, onEnd)
+        if (live.phase == Phase.PAUSED) ControlButton("Devam", R.drawable.ic_play, SystemColors.Green, true, onResume)
+        else ControlButton("Duraklat", R.drawable.ic_pause, WorkoutYellow, live.isRunning, onPause)
     }
 }
 
@@ -243,7 +243,7 @@ private fun ControlButton(label: String, icon: Int, color: Color, enabled: Boole
 private fun LiveMap(live: WorkoutRecorder.Live) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (live.route.isEmpty()) {
-            Footnote(if (live.gps == Gps.READY) "Start moving to draw your route" else "Finding GPS…")
+            Footnote(if (live.gps == Gps.READY) "Rotanı çizmek için harekete geç" else "GPS aranıyor…")
         } else {
             RouteView(live.route, Modifier.fillMaxSize().padding(40.dp), showPosition = true)
             Text(

@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** The pages of Settings: short lists instead of one long one. */
-private enum class Page(val title: String) { MAIN("Settings"), NOTIFICATIONS("Notifications"), APPS("Apps"), ALERTS("Alerts") }
+private enum class Page(val title: String) { MAIN("Ayarlar"), NOTIFICATIONS("Bildirimler"), APPS("Uygulamalar"), ALERTS("Uyarılar") }
 
 @Composable
 fun SettingsScreen(settings: SettingsManager) {
@@ -80,29 +80,29 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
 
     WatchList(Page.MAIN.title) {
         item {
-            NavigationRow("Notifications", R.drawable.ic_notif_other, SystemColors.Red) { onOpen(Page.NOTIFICATIONS) }
+            NavigationRow("Bildirimler", R.drawable.ic_notif_other, SystemColors.Red) { onOpen(Page.NOTIFICATIONS) }
         }
-        item { NavigationRow("Alerts", R.drawable.ic_flash, SystemColors.Orange) { onOpen(Page.ALERTS) } }
+        item { NavigationRow("Uyarılar", R.drawable.ic_flash, SystemColors.Orange) { onOpen(Page.ALERTS) } }
         item {
             SwitchRow(
-                "Calls on Watch", callsOnWatch && WatchCalls.hasPermissions(context),
-                "Talk on the watch when it's your iPhone's Bluetooth audio"
+                "Saatte Aramalar", callsOnWatch && WatchCalls.hasPermissions(context),
+                "Saat iPhone'unun Bluetooth sesi olduğunda saatten konuş"
             ) { enable ->
                 if (enable && !WatchCalls.hasPermissions(context)) callPermissionLauncher.launch(WatchCalls.PERMISSIONS)
                 else settings.setCallsOnWatch(enable)
             }
         }
         if (callsOnWatch) item {
-            Footnote("Connect the watch for call audio once: on your iPhone, Settings → Bluetooth → tap this watch")
+            Footnote("Arama sesi için saati bir kez bağla: iPhone'unda Ayarlar → Bluetooth → bu saate dokun")
         }
         item {
-            SwitchRow("iPhone on Tile", showPhoneInfo, "Its name and battery on the connection tile") {
+            SwitchRow("Kutucukta iPhone", showPhoneInfo, "Bağlantı kutucuğunda adı ve pili") {
                 settings.setShowPhoneInfo(it)
             }
         }
 
         if (AppUpdater.ENABLED) {
-            item { SectionHeader("Software Update") }
+            item { SectionHeader("Yazılım Güncelleme") }
             item {
                 UpdateRow(
                     updateState, remember { AppUpdater.installedVersion(context) },
@@ -114,13 +114,13 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
             (updateState as? AppUpdater.State.Failed)?.let { failed -> item { Footnote(failed.message) } }
             if (!canInstall) item {
                 NavigationRow(
-                    "Allow Updates", R.drawable.ic_install_apps, SystemColors.Blue, "So Galaxios can install them",
+                    "Güncellemelere İzin Ver", R.drawable.ic_install_apps, SystemColors.Blue, "Galaxios'un yükleyebilmesi için",
                     onClick = openInstallSettings
                 )
             }
             if (showAdbHint && !canInstall) item {
                 Footnote(
-                    "This watch has no screen for it. Allow it once from a computer:\n" +
+                    "Bu saatte bunun için ekran yok. Bir kez bilgisayardan izin ver:\n" +
                         AppUpdater.installPermissionAdbCommand(context)
                 )
             }
@@ -134,19 +134,19 @@ private fun AlertSettings(settings: SettingsManager) {
     val leftBehindAlert by settings.leftBehindAlert.collectAsState()
     WatchList(Page.ALERTS.title) {
         item {
-            SwitchRow("iPhone Battery", phoneBatteryAlert, "A tap on the wrist below 20%") {
+            SwitchRow("iPhone Pili", phoneBatteryAlert, "%20'nin altında bileğe dokunuş") {
                 settings.setPhoneBatteryAlert(it)
             }
         }
         item {
-            SwitchRow("iPhone Left Behind", leftBehindAlert, "When it stays out of reach") {
+            SwitchRow("iPhone Geride Kaldı", leftBehindAlert, "Menzil dışında kalınca") {
                 settings.setLeftBehindAlert(it)
             }
         }
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
             var morning by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.watchbridge.phone.Morning.isOn(context)) }
-            SwitchRow("Morning Summary", morning, "Weather, first event, sleep and a verse, when you wake") {
+            SwitchRow("Sabah Özeti", morning, "Uyanınca hava, ilk etkinlik, uyku ve bir ayet") {
                 com.watchbridge.phone.Morning.setOn(context, it)
                 morning = it
             }
@@ -155,18 +155,18 @@ private fun AlertSettings(settings: SettingsManager) {
 }
 
 private val CATEGORIES = listOf(
-    AncsConstants.CATEGORY_INCOMING_CALL to "Incoming Calls",
-    AncsConstants.CATEGORY_MISSED_CALL to "Missed Calls",
-    AncsConstants.CATEGORY_VOICEMAIL to "Voicemail",
-    AncsConstants.CATEGORY_SOCIAL to "Social",
-    AncsConstants.CATEGORY_SCHEDULE to "Schedule",
-    AncsConstants.CATEGORY_EMAIL to "Email",
-    AncsConstants.CATEGORY_NEWS to "News",
-    AncsConstants.CATEGORY_HEALTH_AND_FITNESS to "Health & Fitness",
-    AncsConstants.CATEGORY_BUSINESS_AND_FINANCE to "Business & Finance",
-    AncsConstants.CATEGORY_LOCATION to "Location",
-    AncsConstants.CATEGORY_ENTERTAINMENT to "Entertainment",
-    AncsConstants.CATEGORY_OTHER to "Other"
+    AncsConstants.CATEGORY_INCOMING_CALL to "Gelen Aramalar",
+    AncsConstants.CATEGORY_MISSED_CALL to "Cevapsız Aramalar",
+    AncsConstants.CATEGORY_VOICEMAIL to "Sesli Mesaj",
+    AncsConstants.CATEGORY_SOCIAL to "Sosyal",
+    AncsConstants.CATEGORY_SCHEDULE to "Takvim",
+    AncsConstants.CATEGORY_EMAIL to "E-posta",
+    AncsConstants.CATEGORY_NEWS to "Haberler",
+    AncsConstants.CATEGORY_HEALTH_AND_FITNESS to "Sağlık ve Fitness",
+    AncsConstants.CATEGORY_BUSINESS_AND_FINANCE to "İş ve Finans",
+    AncsConstants.CATEGORY_LOCATION to "Konum",
+    AncsConstants.CATEGORY_ENTERTAINMENT to "Eğlence",
+    AncsConstants.CATEGORY_OTHER to "Diğer"
 )
 
 @Composable
@@ -180,25 +180,25 @@ private fun NotificationSettings(settings: SettingsManager, onApps: () -> Unit) 
     WatchList(Page.NOTIFICATIONS.title) {
         item {
             NavigationRow(
-                "Apps", R.drawable.ic_install_apps, SystemColors.Blue,
-                if (muted.isEmpty()) "All on" else "${muted.size} off", onApps
+                "Uygulamalar", R.drawable.ic_install_apps, SystemColors.Blue,
+                if (muted.isEmpty()) "Hepsi açık" else "${muted.size} kapalı", onApps
             )
         }
         item {
-            SwitchRow("Vibration", vibration, "Calls always vibrate") { settings.setVibrationEnabled(it) }
+            SwitchRow("Titreşim", vibration, "Aramalar her zaman titrer") { settings.setVibrationEnabled(it) }
         }
         item {
-            SwitchRow("Respect Do Not Disturb", respectDnd, "Only calls come through") { settings.setRespectDnd(it) }
+            SwitchRow("Rahatsız Etmeyin'e Uy", respectDnd, "Sadece aramalar gelir") { settings.setRespectDnd(it) }
         }
         item {
-            SwitchRow("Show Silent Ones", showSilent) { settings.setShowSilent(it) }
+            SwitchRow("Sessizleri Göster", showSilent) { settings.setShowSilent(it) }
         }
         item {
-            SwitchRow("Show Earlier Ones", showPreExisting, "From before the watch connected") {
+            SwitchRow("Öncekileri Göster", showPreExisting, "Saat bağlanmadan öncekiler") {
                 settings.setShowPreExisting(it)
             }
         }
-        item { SectionHeader("Kinds") }
+        item { SectionHeader("Türler") }
         items(CATEGORIES) { (category, name) ->
             SwitchRow(name, categories[category] ?: true, icon = NotificationIcons.iconForCategory(category)) {
                 settings.setCategoryEnabled(category, it)
@@ -214,7 +214,7 @@ private fun AppSettings(settings: SettingsManager) {
     val muted by settings.mutedApps.collectAsState()
     val apps = remember { AppNameResolver.knownApps(context) }
     WatchList(Page.APPS.title) {
-        if (apps.isEmpty()) item { Footnote("An app shows up here after its first notification.") }
+        if (apps.isEmpty()) item { Footnote("Bir uygulama ilk bildiriminden sonra burada görünür.") }
         items(apps) { (id, name) ->
             SwitchRow(name, id !in muted) { settings.setAppMuted(id, !it) }
         }
@@ -231,22 +231,22 @@ private fun UpdateRow(
 ) {
     // label, detail, and what tapping does (null = busy, not tappable)
     val (label, detail, onClick) = when (state) {
-        AppUpdater.State.Idle -> Triple("Check for Updates", "Version $installedVersion", onCheck)
-        AppUpdater.State.Checking -> Triple("Checking…", "Version $installedVersion", null)
-        is AppUpdater.State.UpToDate -> Triple("Up to Date", "Version $installedVersion", onCheck)
+        AppUpdater.State.Idle -> Triple("Güncellemeleri Denetle", "Sürüm $installedVersion", onCheck)
+        AppUpdater.State.Checking -> Triple("Denetleniyor…", "Sürüm $installedVersion", null)
+        is AppUpdater.State.UpToDate -> Triple("Güncel", "Sürüm $installedVersion", onCheck)
         is AppUpdater.State.Available -> Triple(
-            "Update to ${state.release.version}",
-            "${formatMegabytes(state.release.apkSizeBytes)} · tap to install",
+            "${state.release.version} sürümüne güncelle",
+            "${formatMegabytes(state.release.apkSizeBytes)} · yüklemek için dokun",
             { onInstall(state.release) }
         )
         is AppUpdater.State.Downloading -> Triple(
-            "Downloading ${(state.progress * 100).roundToInt()}%", "Version ${state.release.version}", null
+            "İndiriliyor %${(state.progress * 100).roundToInt()}", "Sürüm ${state.release.version}", null
         )
-        AppUpdater.State.Installing -> Triple("Installing…", "Confirm on the next screen", null)
+        AppUpdater.State.Installing -> Triple("Yükleniyor…", "Sonraki ekranda onayla", null)
         is AppUpdater.State.NeedsInstallPermission ->
-            Triple("Allow Updates", "Then the update continues", onAllowInstalls)
+            Triple("Güncellemelere İzin Ver", "Sonra güncelleme devam eder", onAllowInstalls)
         is AppUpdater.State.Failed -> Triple(
-            "Update Failed", "Tap to try again",
+            "Güncelleme Başarısız", "Tekrar denemek için dokun",
             state.release?.let { release -> { onInstall(release) } } ?: onCheck
         )
     }
@@ -257,4 +257,4 @@ private fun UpdateRow(
 }
 
 private fun formatMegabytes(bytes: Long): String =
-    if (bytes > 0) "%.1f MB".format(bytes / 1_048_576f) else "Unknown size"
+    if (bytes > 0) "%.1f MB".format(bytes / 1_048_576f) else "Bilinmeyen boyut"

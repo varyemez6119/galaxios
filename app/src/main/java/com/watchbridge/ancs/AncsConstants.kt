@@ -57,19 +57,19 @@ object AncsConstants {
     const val CATEGORY_ACTIVE_CALL: Byte = 12 // Undocumented, iOS 13+
 
     fun categoryName(id: Byte): String = when (id) {
-        CATEGORY_OTHER -> "Other"
-        CATEGORY_INCOMING_CALL -> "Incoming Call"
-        CATEGORY_MISSED_CALL -> "Missed Call"
-        CATEGORY_VOICEMAIL -> "Voicemail"
-        CATEGORY_SOCIAL -> "Social"
-        CATEGORY_SCHEDULE -> "Schedule"
-        CATEGORY_EMAIL -> "Email"
-        CATEGORY_NEWS -> "News"
-        CATEGORY_HEALTH_AND_FITNESS -> "Health & Fitness"
-        CATEGORY_BUSINESS_AND_FINANCE -> "Business & Finance"
-        CATEGORY_LOCATION -> "Location"
-        CATEGORY_ENTERTAINMENT -> "Entertainment"
-        CATEGORY_ACTIVE_CALL -> "Active Call"
+        CATEGORY_OTHER -> "Diğer"
+        CATEGORY_INCOMING_CALL -> "Gelen Arama"
+        CATEGORY_MISSED_CALL -> "Cevapsız Arama"
+        CATEGORY_VOICEMAIL -> "Sesli Mesaj"
+        CATEGORY_SOCIAL -> "Sosyal"
+        CATEGORY_SCHEDULE -> "Takvim"
+        CATEGORY_EMAIL -> "E-posta"
+        CATEGORY_NEWS -> "Haberler"
+        CATEGORY_HEALTH_AND_FITNESS -> "Sağlık ve Fitness"
+        CATEGORY_BUSINESS_AND_FINANCE -> "İş ve Finans"
+        CATEGORY_LOCATION -> "Konum"
+        CATEGORY_ENTERTAINMENT -> "Eğlence"
+        CATEGORY_ACTIVE_CALL -> "Aktif Arama"
         else -> "Unknown($id)"
     }
 

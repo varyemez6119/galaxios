@@ -141,13 +141,13 @@ class MediaSessionBridge(private val context: Context, private val media: AmsMed
             .setOnlyAlertOnce(true)
             // Ongoing (and on the watch face) while playing; can be swiped away when paused
             .setOngoing(state.isPlaying)
-            .addAction(R.drawable.ic_skip_previous, "Previous", action(ACTION_PREVIOUS))
+            .addAction(R.drawable.ic_skip_previous, "Önceki", action(ACTION_PREVIOUS))
             .addAction(
                 if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
-                if (state.isPlaying) "Pause" else "Play",
+                if (state.isPlaying) "Duraklat" else "Oynat",
                 action(ACTION_PLAY_PAUSE)
             )
-            .addAction(R.drawable.ic_skip_next, "Next", action(ACTION_NEXT))
+            .addAction(R.drawable.ic_skip_next, "Sonraki", action(ACTION_NEXT))
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()
                     .setMediaSession(session.sessionToken)

@@ -40,8 +40,8 @@ struct TrainingWidget: Widget {
             TrainingView(training: entry.training, now: entry.date)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("Training")
-        .description("Your workouts of the last seven days.")
+        .configurationDisplayName("Antrenman")
+        .description("Son yedi günün antrenmanları.")
         .supportedFamilies([.systemMedium])
     }
 }
@@ -52,10 +52,10 @@ struct FindWatchControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.watchbridge.companion.find") {
             ControlWidgetButton(action: FindWatchIntent()) {
-                Label("Find My Watch", systemImage: "applewatch.radiowaves.left.and.right")
+                Label("Saatimi Bul", systemImage: "applewatch.radiowaves.left.and.right")
             }
         }
-        .displayName("Find My Watch")
-        .description("Plays a sound on your Galaxy Watch.")
+        .displayName("Saatimi Bul")
+        .description("Galaxy Watch'unda ses çalar.")
     }
 }

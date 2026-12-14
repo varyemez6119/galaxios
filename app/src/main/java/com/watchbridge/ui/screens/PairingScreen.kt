@@ -61,37 +61,37 @@ fun PairingScreen(
         }
     }
 
-    if (showCallStep) return WatchList("Paired", SystemColors.Green) {
+    if (showCallStep) return WatchList("Eşlendi", SystemColors.Green) {
         item {
             Platter {
-                Text("One More Step for Calls", style = MaterialTheme.typography.title3)
+                Text("Aramalar İçin Bir Adım Daha", style = MaterialTheme.typography.title3)
                 Text(
                     // The phone lists the watch once, under the name it was paired with
                     // ("Galaxios"); that one entry also carries the call audio
-                    "On your iPhone, open Settings → Bluetooth. The watch you just paired (“Galaxios” or " +
-                        "“${adapter?.name ?: "this watch"}”) should say Connected. If it doesn't, tap it.",
+                    "iPhone'unda Ayarlar → Bluetooth'u aç. Az önce eşlediğin saat (“Galaxios” ya da " +
+                        "“${adapter?.name ?: "bu saat"}”) Bağlı görünmeli. Görünmüyorsa üzerine dokun.",
                     style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant
                 )
             }
         }
-        item { CapsuleButton("Done", onClick = onConnected) }
+        item { CapsuleButton("Bitti", onClick = onConnected) }
     }
 
-    WatchList("Pair iPhone", SystemColors.Blue) {
+    WatchList("iPhone Eşle", SystemColors.Blue) {
         when (state) {
             State.ADVERTISING -> {
                 item { Spinner(Modifier.padding(vertical = 6.dp)) }
                 item {
                     Platter {
-                        Text("On Your iPhone", style = MaterialTheme.typography.title3)
+                        Text("iPhone'unda", style = MaterialTheme.typography.title3)
                         Text(
-                            "1. Open Settings\n2. Tap Bluetooth\n3. Tap Galaxios",
+                            "1. Ayarlar'ı aç\n2. Bluetooth'a dokun\n3. Galaxios'a dokun",
                             style = MaterialTheme.typography.body2, color = MaterialTheme.colors.onSurfaceVariant
                         )
                     }
                 }
                 item {
-                    CapsuleButton("Cancel", null) {
+                    CapsuleButton("İptal", null) {
                         val machine = WatchBridgeService.stateMachine
                         WatchBridgeService.advertiser?.let { machine?.stopAdvertising(it) }
                     }
@@ -99,25 +99,25 @@ fun PairingScreen(
             }
             State.CONNECTING, State.CONNECTED -> {
                 item { Spinner(Modifier.padding(vertical = 10.dp)) }
-                item { Text("Connecting…", style = MaterialTheme.typography.title3) }
-                item { Footnote("Tap Pair on your iPhone if it asks") }
+                item { Text("Bağlanıyor…", style = MaterialTheme.typography.title3) }
+                item { Footnote("iPhone'un sorarsa Eşle'ye dokun") }
             }
             else -> {
-                item { CapsuleButton("Start Pairing", onClick = onStartAdvertising) }
+                item { CapsuleButton("Eşlemeyi Başlat", onClick = onStartAdvertising) }
                 item {
                     Footnote(
                         when {
-                            state == State.BLUETOOTH_OFF -> "Bluetooth is off. Turn it on first."
+                            state == State.BLUETOOTH_OFF -> "Bluetooth kapalı. Önce aç."
                             advertiser == BleAdvertiser.State.FAILED ->
-                                "Couldn't become visible. Turn Bluetooth off and on, then try again."
-                            else -> "Makes this watch visible to your iPhone"
+                                "Görünür olunamadı. Bluetooth'u kapatıp aç, sonra tekrar dene."
+                            else -> "Bu saati iPhone'una görünür yapar"
                         }
                     )
                 }
             }
         }
         if (paired.isNotEmpty()) {
-            item { SectionHeader("My Devices") }
+            item { SectionHeader("Cihazlarım") }
             items(paired) { device ->
                 NavigationRow(device.name ?: "iPhone", R.drawable.ic_phone, SystemColors.Gray) {
                     onDeviceSelected(adapter.getRemoteDevice(device.address))

@@ -28,7 +28,7 @@ class TodayTileService : GlanceTile() {
         val weather = PhoneLink.weather.value?.takeUnless { it.isOld(now) }
         val weatherCard = if (weather == null) {
             card(
-                column(text("Weather", 15f, bold = true), text("Turn on in the iPhone app", 12f), start = true),
+                column(text("Hava Durumu", 15f, bold = true), text("iPhone uygulamasından aç", 12f), start = true),
                 glance(false), width, SKY
             )
         } else {
@@ -37,7 +37,7 @@ class TodayTileService : GlanceTile() {
                 row(
                     icon(condition.icon, 26f, null), space(6f), text("$temperature°", 28f, bold = true), space(8f),
                     column(
-                        text(weather.place, 13f, bold = true), text("H:${weather.high}° L:${weather.low}°", 11f),
+                        text(weather.place, 13f, bold = true), text("Y:${weather.high}° D:${weather.low}°", 11f),
                         start = true
                     )
                 ),
@@ -48,8 +48,8 @@ class TodayTileService : GlanceTile() {
         val next = agenda?.next(now)
         val (title, detail) = when {
             next != null -> next.title to dayAndTime(this, next)
-            agenda != null -> "No Upcoming Events" to "Enjoy your day"
-            else -> "Calendar" to "Turn on in the iPhone app"
+            agenda != null -> "Yaklaşan Etkinlik Yok" to "İyi günler"
+            else -> "Takvim" to "iPhone uygulamasından aç"
         }
         return column(
             weatherCard,
@@ -62,7 +62,7 @@ class TodayTileService : GlanceTile() {
             ),
             space(5f),
             circle(
-                icon(R.drawable.ic_find, 22f, GREEN), 40f, dark(GREEN), open(FindPhoneActivity::class.java), "Find iPhone"
+                icon(R.drawable.ic_find, 22f, GREEN), 40f, dark(GREEN), open(FindPhoneActivity::class.java), "iPhone'u Bul"
             )
         )
     }

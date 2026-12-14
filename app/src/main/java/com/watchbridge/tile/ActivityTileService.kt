@@ -26,8 +26,8 @@ class ActivityTileService : GlanceTile() {
         if (!HealthRecorder.isEnabled(this)) return ring(
             0f, PINK,
             column(
-                icon(R.drawable.ic_steps, 26f, PINK), space(4f), text("Activity", 19f, bold = true),
-                text("Turn on Record Health in Galaxios", 13f, GRAY, lines = 2)
+                icon(R.drawable.ic_steps, 26f, PINK), space(4f), text("Aktivite", 19f, bold = true),
+                text("Galaxios'ta Sağlığı Kaydet'i aç", 13f, GRAY, lines = 2)
             ), app
         )
         val health = HealthSummary.read(HealthStore.get(this))
@@ -37,7 +37,7 @@ class ActivityTileService : GlanceTile() {
             column(
                 icon(R.drawable.ic_steps, 20f, PINK),
                 text("%,d".format(health.steps), 34f, bold = true),
-                text("of %,d steps".format(goal), 13f, GRAY),
+                text("/ %,d adım".format(goal), 13f, GRAY),
                 space(4f),
                 row(
                     icon(R.drawable.ic_health, 13f, RED), space(4f), text(health.bpm?.toString() ?: "--", 14f, bold = true),
@@ -45,7 +45,7 @@ class ActivityTileService : GlanceTile() {
                 ),
                 space(8f),
                 circle(
-                    icon(R.drawable.ic_run, 20f, GREEN), 38f, dark(GREEN), open(WorkoutActivity::class.java), "Workout"
+                    icon(R.drawable.ic_run, 20f, GREEN), 38f, dark(GREEN), open(WorkoutActivity::class.java), "Antrenman"
                 )
             ), app
         )

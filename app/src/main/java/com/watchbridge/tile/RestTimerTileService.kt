@@ -29,17 +29,17 @@ class RestTimerTileService : GlanceTile() {
             val total = RestTimer.lastDurationSeconds(this) * 1000f
             return ring(
                 left / total, ORANGE,
-                column(text("~" + time(((left + 999) / 1000).toInt()), 38f, bold = true), text("Tap to open", 13f, GRAY)),
+                column(text("~" + time(((left + 999) / 1000).toInt()), 38f, bold = true), text("Açmak için dokun", 13f, GRAY)),
                 timer(0)
             )
         }
         val size = device.screenWidthDp * 0.31f
         fun preset(seconds: Int) = circle(
-            text(time(seconds), 21f, ORANGE, bold = true), size, dark(ORANGE), timer(seconds), "${time(seconds)} rest"
+            text(time(seconds), 21f, ORANGE, bold = true), size, dark(ORANGE), timer(seconds), "${time(seconds)} dinlenme"
         )
         val (first, second) = RestTimer.PRESETS_S.chunked(2)
         return column(
-            text("Rest Timer", 14f, ORANGE, bold = true), space(5f),
+            text("Dinlenme Sayacı", 14f, ORANGE, bold = true), space(5f),
             row(preset(first[0]), space(8f), preset(first[1])), space(6f),
             row(preset(second[0]), space(8f), preset(second[1]))
         )

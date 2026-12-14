@@ -13,7 +13,7 @@ struct HomeView: View {
                     if link.link == .bluetoothOff || link.link == .notAllowed || link.watch == nil {
                         ConnectCard()
                     }
-                    Text("Today")
+                    Text("Bugün")
                         .font(.title2.bold())
                         .padding(.top, 8)
                     ActivityCard()
@@ -31,7 +31,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Summary")
+            .navigationTitle("Özet")
             .navigationDestination(for: Metric.self) { MetricView(metric: $0) }
             .refreshable { link.refresh() }
         }
@@ -82,14 +82,14 @@ private struct WatchCard: View {
     private var caption: String {
         guard let watch = link.watch else { return link.link.text }
         guard link.link == .connected else {
-            return "Last seen \(watch.updatedAt.formatted(.relative(presentation: .named)))"
+            return "Son görülme \(watch.updatedAt.formatted(.relative(presentation: .named)))"
         }
-        if link.isSyncing { return "Updating…" }
-        if watch.isCharging { return "Charging" }
+        if link.isSyncing { return "Güncelleniyor…" }
+        if watch.isCharging { return "Şarj oluyor" }
         switch watch.isOnWrist {
-        case true?: return "On your wrist"
-        case false?: return "Not being worn"
-        case nil: return "Connected"
+        case true?: return "Bileğinde"
+        case false?: return "Takılı değil"
+        case nil: return "Bağlı"
         }
     }
 }
@@ -97,11 +97,11 @@ private struct WatchCard: View {
 extension WatchLink.Link {
     var text: String {
         switch self {
-        case .bluetoothOff: "Bluetooth is off"
-        case .notAllowed: "Bluetooth isn't allowed"
-        case .searching: "Looking for your watch…"
-        case .connecting: "Connecting…"
-        case .connected: "Connected"
+        case .bluetoothOff: "Bluetooth kapalı"
+        case .notAllowed: "Bluetooth'a izin verilmedi"
+        case .searching: "Saatin aranıyor…"
+        case .connecting: "Bağlanıyor…"
+        case .connected: "Bağlı"
         }
     }
 }
@@ -115,7 +115,7 @@ private struct ConnectCard: View {
             Text(title).font(.headline)
             Text(message).font(.subheadline).foregroundStyle(.secondary)
             if link.link == .notAllowed, let settings = URL(string: UIApplication.openSettingsURLString) {
-                Link("Open Settings", destination: settings)
+                Link("Ayarları Aç", destination: settings)
                     .font(.headline)
                     .padding(.top, 4)
             }
@@ -125,17 +125,17 @@ private struct ConnectCard: View {
 
     private var title: String {
         switch link.link {
-        case .bluetoothOff: "Turn On Bluetooth"
-        case .notAllowed: "Allow Bluetooth"
-        default: "Connect Your Watch"
+        case .bluetoothOff: "Bluetooth'u Aç"
+        case .notAllowed: "Bluetooth'a İzin Ver"
+        default: "Saatini Bağla"
         }
     }
 
     private var message: String {
         switch link.link {
-        case .bluetoothOff: "Galaxios uses Bluetooth to reach your watch."
-        case .notAllowed: "Galaxios needs Bluetooth to read your watch's battery and health data."
-        default: "Open Galaxios on your watch and pair it with this iPhone. It then shows up here by itself."
+        case .bluetoothOff: "Galaxios saatine ulaşmak için Bluetooth kullanır."
+        case .notAllowed: "Galaxios saatinin pil ve sağlık verilerini okumak için Bluetooth'a ihtiyaç duyar."
+        default: "Saatinde Galaxios'u aç ve bu iPhone ile eşle. Sonra burada kendiliğinden görünür."
         }
     }
 }
@@ -204,11 +204,11 @@ private struct MetricCard: View {
     }
 
     private var caption: String {
-        guard let latest = link.archive.latest(metric) else { return "No data yet" }
+        guard let latest = link.archive.latest(metric) else { return "Henüz veri yok" }
         return switch metric {
         case .heartRate: latest.startDate.formatted(.relative(presentation: .named))
-        case .sleep: "Last night"
-        default: "Today"
+        case .sleep: "Dün gece"
+        default: "Bugün"
         }
     }
 }
@@ -219,8 +219,8 @@ private struct RestingCard: View {
     var body: some View {
         let rate = link.archive.restingHeartRate(days: 7)
         ValueCard(
-            title: "Resting Rate", symbol: "heart", color: .pink, value: rate.map(Metric.heartRate.text),
-            unit: "BPM", caption: rate == nil ? "Needs a day of data" : "Estimate, 7 days"
+            title: "Dinlenme Nabzı", symbol: "heart", color: .pink, value: rate.map(Metric.heartRate.text),
+            unit: "nabız", caption: rate == nil ? "Bir günlük veri gerekiyor" : "Tahmin, 7 gün"
         )
     }
 }
@@ -271,12 +271,12 @@ private struct HealthCard: View {
                 .frame(width: 40, height: 40)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("Apple Health").font(.headline)
+                Text("Apple Sağlık").font(.headline)
                 Text(message).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if health.state != .unavailable {
-                Toggle("Apple Health", isOn: isOn).labelsHidden()
+                Toggle("Apple Sağlık", isOn: isOn).labelsHidden()
             }
         }
         .card()
@@ -298,9 +298,9 @@ private struct HealthCard: View {
 
     private var message: String {
         switch health.state {
-        case .off: "Save your watch's data to Health"
-        case .on: "Saving steps, heart rate and sleep"
-        case .unavailable: "This install of Galaxios can't use Health. Your data stays in this app."
+        case .off: "Saatinin verilerini Sağlık'a kaydet"
+        case .on: "Adım, nabız ve uyku kaydediliyor"
+        case .unavailable: "Galaxios'un bu kurulumu Sağlık'ı kullanamıyor. Verilerin bu uygulamada kalır."
         case .failed(let reason): reason
         }
     }
@@ -315,24 +315,24 @@ private struct ShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Share with Watch").font(.headline)
+            Text("Saatle Paylaş").font(.headline)
             HStack(spacing: 10) {
                 Button {
                     guard let text = UIPasteboard.general.string, !text.isEmpty else {
-                        status = "The clipboard is empty."
+                        status = "Pano boş."
                         return
                     }
-                    report { try Sharing.send(text: text) } done: { "Copied to the watch's clipboard." }
+                    report { try Sharing.send(text: text) } done: { "Saatin panosuna kopyalandı." }
                 } label: {
-                    Label("Clipboard", systemImage: "doc.on.clipboard").frame(maxWidth: .infinity)
+                    Label("Pano", systemImage: "doc.on.clipboard").frame(maxWidth: .infinity)
                 }
                 PhotosPicker(selection: $photo, matching: .images) {
-                    Label("Photo", systemImage: "photo").frame(maxWidth: .infinity)
+                    Label("Fotoğraf", systemImage: "photo").frame(maxWidth: .infinity)
                 }
                 Button {
                     picksFile = true
                 } label: {
-                    Label("File", systemImage: "doc").frame(maxWidth: .infinity)
+                    Label("Dosya", systemImage: "doc").frame(maxWidth: .infinity)
                 }
             }
             .buttonStyle(.bordered)
@@ -347,26 +347,26 @@ private struct ShareCard: View {
             let opened = url.startAccessingSecurityScopedResource()
             defer { if opened { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url) else {
-                status = "Couldn't open that file."
+                status = "Dosya açılamadı."
                 return
             }
             let isApp = url.pathExtension.lowercased() == "apk"
-            status = "Sending…"
+            status = "Gönderiliyor…"
             report { try Sharing.send(file: data, name: url.lastPathComponent, type: UTType(filenameExtension: url.pathExtension)) } done: {
-                isApp ? "On its way. The watch asks before it installs it." : "On its way. It's in the watch's Downloads, Music or Gallery."
+                isApp ? "Yolda. Saat yüklemeden önce soracak." : "Yolda. Saatin İndirilenler, Müzik ya da Galeri'sinde olacak."
             }
         }
         .onChange(of: photo) { _, item in
             guard let item else { return }
             photo = nil
-            status = "Sending…"
+            status = "Gönderiliyor…"
             Task {
                 guard let data = try? await item.loadTransferable(type: Data.self) else {
-                    status = "Couldn't open that photo."
+                    status = "Fotoğraf açılamadı."
                     return
                 }
                 report { try Sharing.send(file: data, name: "Photo.jpg", type: .image) } done: {
-                    "On its way. It shows up in the watch's Gallery."
+                    "Yolda. Saatin Galeri'sinde görünecek."
                 }
             }
         }

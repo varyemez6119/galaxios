@@ -163,16 +163,16 @@ private fun CameraRemoteScreen(
         ) {
             Footnote(
                 when (status) {
-                    CameraRemote.Status.CONNECTED -> "Open Camera on your iPhone"
-                    CameraRemote.Status.CONNECTING -> "Connecting…"
-                    CameraRemote.Status.DISCONNECTED -> "Not connected. Tap to try again"
-                    CameraRemote.Status.NO_IPHONE -> "No iPhone is paired"
-                    CameraRemote.Status.UNSUPPORTED -> "Not supported on this watch"
+                    CameraRemote.Status.CONNECTED -> "iPhone'unda Kamera'yı aç"
+                    CameraRemote.Status.CONNECTING -> "Bağlanıyor…"
+                    CameraRemote.Status.DISCONNECTED -> "Bağlı değil. Tekrar denemek için dokun"
+                    CameraRemote.Status.NO_IPHONE -> "Eşlenmiş iPhone yok"
+                    CameraRemote.Status.UNSUPPORTED -> "Bu saatte desteklenmiyor"
                 }
             )
             // The white shutter of the Camera app
             Box(
-                Modifier.size(80.dp).pressable(label = "Take photo") {
+                Modifier.size(80.dp).pressable(label = "Fotoğraf çek") {
                     when {
                         !connected -> onRetry()
                         // Tapping again during the countdown cancels it
@@ -188,13 +188,13 @@ private fun CameraRemoteScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmallChoice(
-                    R.drawable.ic_timer, if (timerSeconds == 0) "Off" else "${timerSeconds}s",
+                    R.drawable.ic_timer, if (timerSeconds == 0) "Kapalı" else "${timerSeconds}s",
                     if (timerSeconds == 0) Color.White else SystemColors.Yellow, countdown == 0
                 ) {
                     timerSeconds = TIMER_OPTIONS[(TIMER_OPTIONS.indexOf(timerSeconds) + 1) % TIMER_OPTIONS.size]
                     onTimerChange(timerSeconds)
                 }
-                if (onLiveView != null) SmallChoice(R.drawable.ic_camera, "Live", Color.White, true, onLiveView)
+                if (onLiveView != null) SmallChoice(R.drawable.ic_camera, "Canlı", Color.White, true, onLiveView)
             }
         }
     }

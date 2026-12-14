@@ -104,21 +104,21 @@ fun HomeScreen(
         item { PhoneHeader(status, battery.takeIf { state == State.READY }) }
 
         if (usingAndroid) {
-            item { CapsuleButton("Switch to iPhone", icon = R.drawable.ic_swap) { switchToIphone(context) } }
+            item { CapsuleButton("iPhone'a Geç", icon = R.drawable.ic_swap) { switchToIphone(context) } }
         } else when (state) {
             State.BLUETOOTH_OFF -> item {
-                CapsuleButton("Turn On Bluetooth", icon = R.drawable.ic_bluetooth, onClick = onTurnOnBluetooth)
+                CapsuleButton("Bluetooth'u Aç", icon = R.drawable.ic_bluetooth, onClick = onTurnOnBluetooth)
             }
             State.IDLE, State.FAILED -> item {
                 // A phone paired before is reconnected directly; pairing is only for a first phone
                 val paired = remember(state) { BondManager(context).hasPairedPhone() }
                 CapsuleButton(
-                    if (paired) "Reconnect" else "Pair iPhone", icon = R.drawable.ic_bluetooth,
+                    if (paired) "Yeniden Bağlan" else "iPhone Eşle", icon = R.drawable.ic_bluetooth,
                     onClick = if (paired) onReconnect else onNavigateToPairing
                 )
             }
             State.DISCONNECTED, State.WAITING_TO_RECONNECT, State.WAITING_FOR_PHONE -> item {
-                CapsuleButton("Reconnect", icon = R.drawable.ic_bluetooth, onClick = onReconnect)
+                CapsuleButton("Yeniden Bağlan", icon = R.drawable.ic_bluetooth, onClick = onReconnect)
             }
             else -> Unit
         }
@@ -128,11 +128,11 @@ fun HomeScreen(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)
             ) {
-                CircleButton(R.drawable.ic_find, "Find iPhone", SystemColors.Green) {
+                CircleButton(R.drawable.ic_find, "iPhone'u Bul", SystemColors.Green) {
                     open(FindPhoneActivity::class.java)
                 }
-                CircleButton(R.drawable.ic_camera, "Camera") { open(CameraRemoteActivity::class.java) }
-                CircleButton(R.drawable.ic_swap, "Use with Android") {
+                CircleButton(R.drawable.ic_camera, "Kamera") { open(CameraRemoteActivity::class.java) }
+                CircleButton(R.drawable.ic_swap, "Android ile Kullan") {
                     PhoneSwitch.use(context, PhoneSwitch.Phone.ANDROID)
                 }
             }
@@ -152,8 +152,8 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_run), null, Modifier.size(30.dp), tint = SystemColors.Green)
                     Column(Modifier.padding(start = 10.dp)) {
-                        Text("Workout", style = MaterialTheme.typography.title3)
-                        Detail("Map, pace, heart rate")
+                        Text("Antrenman", style = MaterialTheme.typography.title3)
+                        Detail("Harita, tempo, nabız")
                     }
                 }
             }
@@ -167,9 +167,9 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_phone), null, Modifier.size(28.dp), tint = SystemColors.Green)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Phone", style = MaterialTheme.typography.title3)
+                            Text("Telefon", style = MaterialTheme.typography.title3)
                             val last = calls.firstOrNull()
-                            Detail(if (last != null) last.name.ifBlank { last.number } else "Contacts and calls")
+                            Detail(if (last != null) last.name.ifBlank { last.number } else "Kişiler ve aramalar")
                         }
                     }
                 }
@@ -179,8 +179,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_swap), null, Modifier.size(28.dp), tint = SystemColors.Indigo)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Share", style = MaterialTheme.typography.title3)
-                            Detail("Clipboard and files")
+                            Text("Paylaş", style = MaterialTheme.typography.title3)
+                            Detail("Pano ve dosyalar")
                         }
                     }
                 }
@@ -190,8 +190,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(28.dp), tint = SystemColors.Orange)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Voice", style = MaterialTheme.typography.title3)
-                            Detail("Reminders and memos")
+                            Text("Ses", style = MaterialTheme.typography.title3)
+                            Detail("Anımsatıcılar ve notlar")
                         }
                     }
                 }
@@ -204,7 +204,7 @@ fun HomeScreen(
             }
         }
         item { MediaCard(media, onNavigateToMedia) }
-        item { NavigationRow("Settings", R.drawable.ic_settings, SystemColors.Gray, onClick = onNavigateToSettings) }
+        item { NavigationRow("Ayarlar", R.drawable.ic_settings, SystemColors.Gray, onClick = onNavigateToSettings) }
     }
 }
 
@@ -212,19 +212,19 @@ private class Status(val text: String, val detail: String?, val color: Color, va
 
 private fun statusOf(state: State, usingAndroid: Boolean): Status {
     if (usingAndroid) return Status(
-        "Using Android", if (state == State.READY) "Your iPhone is quiet" else "iPhone not connected", SystemColors.Gray
+        "Android kullanılıyor", if (state == State.READY) "iPhone'un sessiz" else "iPhone bağlı değil", SystemColors.Gray
     )
     return when (state) {
-        State.IDLE -> Status("Not Connected", null, SystemColors.Gray)
-        State.ADVERTISING -> Status("Ready to Pair", null, SystemColors.Blue, busy = true)
+        State.IDLE -> Status("Bağlı Değil", null, SystemColors.Gray)
+        State.ADVERTISING -> Status("Eşlemeye Hazır", null, SystemColors.Blue, busy = true)
         State.CONNECTING, State.CONNECTED, State.RECONNECTING ->
-            Status("Connecting…", null, SystemColors.Blue, busy = true)
-        State.READY -> Status("iPhone", "Connected", SystemColors.Green)
-        State.DISCONNECTED -> Status("Disconnected", null, SystemColors.Red)
-        State.WAITING_TO_RECONNECT -> Status("Disconnected", "Trying again soon", SystemColors.Orange)
-        State.WAITING_FOR_PHONE -> Status("Out of Reach", "Connects when it's near", SystemColors.Orange)
-        State.BLUETOOTH_OFF -> Status("Bluetooth Off", null, SystemColors.Red)
-        State.FAILED -> Status("Not Paired", null, SystemColors.Red)
+            Status("Bağlanıyor…", null, SystemColors.Blue, busy = true)
+        State.READY -> Status("iPhone", "Bağlı", SystemColors.Green)
+        State.DISCONNECTED -> Status("Bağlantı Kesildi", null, SystemColors.Red)
+        State.WAITING_TO_RECONNECT -> Status("Bağlantı Kesildi", "Birazdan tekrar denenecek", SystemColors.Orange)
+        State.WAITING_FOR_PHONE -> Status("Menzil Dışında", "Yakına gelince bağlanır", SystemColors.Orange)
+        State.BLUETOOTH_OFF -> Status("Bluetooth Kapalı", null, SystemColors.Red)
+        State.FAILED -> Status("Eşlenmedi", null, SystemColors.Red)
     }
 }
 
@@ -276,11 +276,11 @@ private fun ActivityCard(health: HealthSummary, goal: Int, onClick: () -> Unit) 
         }
         Column(Modifier.padding(start = 12.dp)) {
             Text("%,d".format(health.steps), style = NumberStyle.copy(fontSize = 21.sp), color = SystemColors.Pink)
-            Detail("of %,d steps".format(goal))
+            Detail("/ %,d adım".format(goal))
             if (health.bpm != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_health), null, Modifier.size(12.dp), tint = SystemColors.Red)
                 Text(
-                    "${health.bpm} BPM", style = MaterialTheme.typography.caption1,
+                    "${health.bpm} nabız", style = MaterialTheme.typography.caption1,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -293,8 +293,8 @@ private fun WeatherCard(weather: Weather?, now: Long, onClick: () -> Unit) {
     val current = weather?.now(now)
     Platter(brush = skyOf(current?.second), onClick = onClick) {
         if (weather == null || current == null) {
-            Text("Weather", style = MaterialTheme.typography.title3)
-            Detail("Turn on in the iPhone app")
+            Text("Hava Durumu", style = MaterialTheme.typography.title3)
+            Detail("iPhone uygulamasından aç")
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -305,7 +305,7 @@ private fun WeatherCard(weather: Weather?, now: Long, onClick: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Image(painterResource(current.second.icon), current.second.title, Modifier.size(24.dp))
-                Text("H:${weather.high}° L:${weather.low}°", style = MaterialTheme.typography.caption3)
+                Text("Y:${weather.high}° D:${weather.low}°", style = MaterialTheme.typography.caption3)
             }
         }
     }
@@ -322,15 +322,15 @@ private fun AgendaCard(agenda: Agenda?, now: Long, onClick: () -> Unit) = Platte
         )
         Column(Modifier.padding(start = 9.dp)) {
             Text(
-                next?.title ?: if (agenda == null) "Calendar" else "No Upcoming Events",
+                next?.title ?: if (agenda == null) "Takvim" else "Yaklaşan Etkinlik Yok",
                 style = MaterialTheme.typography.title3, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             Detail(
                 when {
                     next != null -> dayAndTime(context, next)
-                    agenda == null -> "Turn on in the iPhone app"
-                    agenda.reminders.isEmpty() -> "Nothing else either"
-                    else -> "${agenda.reminders.size} reminder" + if (agenda.reminders.size == 1) "" else "s"
+                    agenda == null -> "iPhone uygulamasından aç"
+                    agenda.reminders.isEmpty() -> "Başka bir şey de yok"
+                    else -> "${agenda.reminders.size} anımsatıcı"
                 }
             )
         }
@@ -348,10 +348,10 @@ private fun MediaCard(media: AmsMediaManager.MediaState, onClick: () -> Unit) = 
         ) { Icon(painterResource(R.drawable.ic_music_note), null, Modifier.size(20.dp), tint = Color.White) }
         Column(Modifier.padding(start = 10.dp)) {
             Text(
-                media.title.ifEmpty { media.playerName.ifEmpty { "Now Playing" } },
+                media.title.ifEmpty { media.playerName.ifEmpty { "Şimdi Çalıyor" } },
                 style = MaterialTheme.typography.title3, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Detail(media.artist.ifEmpty { if (media.hasPlayer) media.playerName else "Not playing" })
+            Detail(media.artist.ifEmpty { if (media.hasPlayer) media.playerName else "Çalmıyor" })
         }
     }
 }
@@ -364,7 +364,7 @@ private fun VerseCard(verse: com.watchbridge.phone.Verse, onClick: () -> Unit) {
         onClick = onClick
     ) {
         Column {
-            Text("Today's Verse", style = MaterialTheme.typography.caption1, color = SystemColors.Teal)
+            Text("Günün Ayeti", style = MaterialTheme.typography.caption1, color = SystemColors.Teal)
             Text(
                 verse.english, style = MaterialTheme.typography.body2, maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)

@@ -54,7 +54,7 @@ struct BatteryWidgetView: View {
             }
             .widgetAccentable()
         case .accessoryInline:
-            Text("Watch \(percent)")
+            Text("Saat \(percent)")
         default:
             SmallBatteryView(watch: entry.watch, now: entry.date)
         }
@@ -67,8 +67,8 @@ struct BatteryWidget: Widget {
             BatteryWidgetView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("Watch Battery")
-        .description("See how much charge your Galaxy Watch has left.")
+        .configurationDisplayName("Saat Pili")
+        .description("Galaxy Watch'unda ne kadar şarj kaldığını gör.")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

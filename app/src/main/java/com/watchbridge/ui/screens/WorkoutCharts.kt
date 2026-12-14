@@ -127,7 +127,7 @@ fun ElevationChart(points: List<WorkoutPoint>, modifier: Modifier) {
 @Composable
 fun SplitsCard(splits: List<Int>, sport: Sport) {
     Platter {
-        Text("Splits", style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant)
+        Text("Aralıklar", style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant)
         val fastest = splits.min().coerceAtLeast(1)
         splits.take(50).forEachIndexed { index, seconds ->
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {

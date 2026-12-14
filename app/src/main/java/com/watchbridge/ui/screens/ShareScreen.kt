@@ -53,60 +53,60 @@ fun ShareScreen() {
         if (allowed) files = withContext(Dispatchers.IO) { recentFiles(context) }
     }
 
-    WatchList("Share", SystemColors.Indigo) {
-        if (!connected) item { Footnote("Open Galaxios on the iPhone to share with it.", SystemColors.Orange) }
+    WatchList("Paylaş", SystemColors.Indigo) {
+        if (!connected) item { Footnote("Paylaşmak için iPhone'da Galaxios'u aç.", SystemColors.Orange) }
         item {
-            CapsuleButton("Send Clipboard", icon = R.drawable.ic_phone, enabled = connected) {
+            CapsuleButton("Panoyu Gönder", icon = R.drawable.ic_phone, enabled = connected) {
                 val text = context.getSystemService(ClipboardManager::class.java).primaryClip
                     ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
                 status = when {
-                    text.isNullOrBlank() -> "Nothing is copied on the watch."
-                    PhoneLink.sendText(text) -> "On the iPhone's clipboard."
-                    else -> "The iPhone app isn't connected."
+                    text.isNullOrBlank() -> "Saatte kopyalanmış bir şey yok."
+                    PhoneLink.sendText(text) -> "iPhone'un panosunda."
+                    else -> "iPhone uygulaması bağlı değil."
                 }
             }
         }
         status?.let { item { Footnote(it) } }
 
-        item { SectionHeader("On This Watch") }
+        item { SectionHeader("Bu Saatte") }
         if (!allowed) item {
-            CapsuleButton("Show Screenshots and Recordings", color = null) {
+            CapsuleButton("Ekran Görüntülerini ve Kayıtları Göster", color = null) {
                 permission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_AUDIO))
             }
         } else if (files.isEmpty()) {
-            item { Footnote("No screenshots or recordings yet.") }
+            item { Footnote("Henüz ekran görüntüsü ya da kayıt yok.") }
         }
         files.forEach { file ->
             item {
                 NavigationRow(
                     file.name, if (file.isImage) R.drawable.ic_camera else R.drawable.ic_music_note,
                     if (file.isImage) SystemColors.Blue else SystemColors.Red,
-                    detail = "%.1f MB · Send to iPhone".format(file.size / 1_048_576f)
+                    detail = "%.1f MB · iPhone'a gönder".format(file.size / 1_048_576f)
                 ) {
                     if (!connected) {
-                        status = "The iPhone app isn't connected."
+                        status = "iPhone uygulaması bağlı değil."
                         return@NavigationRow
                     }
                     if (file.size > Sharing.LARGEST_FILE) {
-                        status = "${file.name} is too large for Bluetooth (up to 16 MB)."
+                        status = "${file.name} Bluetooth için çok büyük (en fazla 16 MB)."
                         return@NavigationRow
                     }
-                    status = "Sending ${file.name}…"
+                    status = "${file.name} gönderiliyor…"
                     scope.launch {
                         val bytes = withContext(Dispatchers.IO) {
                             runCatching { context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() } }.getOrNull()
                         }
                         status = when {
-                            bytes == null -> "Couldn't open ${file.name}."
+                            bytes == null -> "${file.name} açılamadı."
                             PhoneLink.sendFile(file.name, file.type, bytes) ->
-                                if (file.isImage) "Sent. It's in the iPhone's Photos." else "Sent. It's in Files on the iPhone."
-                            else -> "Sending stopped. Try again near the iPhone."
+                                if (file.isImage) "Gönderildi. iPhone'da Fotoğraflar'da." else "Gönderildi. iPhone'da Dosyalar'da."
+                            else -> "Gönderim durdu. iPhone'un yanında tekrar dene."
                         }
                     }
                 }
             }
         }
-        item { Footnote("From the iPhone, use Share with Watch in Galaxios, or the Send to Watch shortcuts.") }
+        item { Footnote("iPhone'dan Galaxios'taki Saatle Paylaş'ı ya da Saate Gönder kestirmelerini kullan.") }
     }
 }
 
@@ -131,7 +131,7 @@ private fun recentFiles(context: Context): List<WatchFile> {
             buildList {
                 while (c.moveToNext() && size < MAX_FILES) {
                     val uri = ContentUris.withAppendedId(collection, c.getLong(0))
-                    add(c.getLong(4) to WatchFile(uri, c.getString(1) ?: "File", c.getString(2) ?: "", c.getLong(3)))
+                    add(c.getLong(4) to WatchFile(uri, c.getString(1) ?: "Dosya", c.getString(2) ?: "", c.getLong(3)))
                 }
             }
         }.orEmpty()

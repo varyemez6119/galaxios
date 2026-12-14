@@ -30,15 +30,15 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         item {
             Box(Modifier.padding(top = 4.dp)) { IconBadge(R.drawable.ic_galaxios, SystemColors.Blue, 52.dp) }
         }
-        item { Text("Welcome to\nGalaxios", style = MaterialTheme.typography.title2, textAlign = TextAlign.Center) }
-        item { Footnote("Your iPhone and your Galaxy Watch, together.") }
-        item { Feature(R.drawable.ic_notif_social, SystemColors.Green, "Notifications", "And calls, on your wrist") }
-        item { Feature(R.drawable.ic_health, SystemColors.Pink, "Health", "Into Apple Health") }
-        item { Feature(R.drawable.ic_run, SystemColors.Orange, "Workouts", "With map and splits") }
+        item { Text("Galaxios'a\nHoş Geldin", style = MaterialTheme.typography.title2, textAlign = TextAlign.Center) }
+        item { Footnote("iPhone'un ve Galaxy Watch'un, bir arada.") }
+        item { Feature(R.drawable.ic_notif_social, SystemColors.Green, "Bildirimler", "Ve aramalar, bileğinde") }
+        item { Feature(R.drawable.ic_health, SystemColors.Pink, "Sağlık", "Apple Sağlık'a") }
+        item { Feature(R.drawable.ic_run, SystemColors.Orange, "Antrenmanlar", "Harita ve aralıklarla") }
         item {
-            Footnote("Allow Bluetooth when asked, then pair: this watch shows up as Galaxios in your iPhone's Bluetooth settings.")
+            Footnote("Sorulunca Bluetooth'a izin ver, sonra eşle: bu saat iPhone'unun Bluetooth ayarlarında Galaxios olarak görünür.")
         }
-        item { CapsuleButton("Get Started", onClick = onComplete) }
+        item { CapsuleButton("Başla", onClick = onComplete) }
     }
 }
 

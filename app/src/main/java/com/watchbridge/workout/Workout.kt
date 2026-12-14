@@ -12,16 +12,16 @@ enum class Sport(
     val code: Int, val title: String, @DrawableRes val icon: Int, val type: ExerciseType,
     val outdoor: Boolean, val showsSpeed: Boolean = false, val hasDistance: Boolean = true
 ) {
-    RUN(1, "Outdoor Run", R.drawable.ic_run, ExerciseType.RUNNING, outdoor = true),
-    WALK(2, "Outdoor Walk", R.drawable.ic_steps, ExerciseType.WALKING, outdoor = true),
-    RIDE(3, "Outdoor Cycle", R.drawable.ic_bike, ExerciseType.BIKING, outdoor = true, showsSpeed = true),
-    HIKE(4, "Hiking", R.drawable.ic_hike, ExerciseType.HIKING, outdoor = true),
-    TREADMILL(5, "Indoor Run", R.drawable.ic_run, ExerciseType.RUNNING_TREADMILL, outdoor = false),
-    SPIN(6, "Indoor Cycle", R.drawable.ic_bike, ExerciseType.BIKING_STATIONARY, outdoor = false, hasDistance = false),
-    STRENGTH(7, "Strength", R.drawable.ic_strength, ExerciseType.STRENGTH_TRAINING, outdoor = false, hasDistance = false),
+    RUN(1, "Açık Hava Koşu", R.drawable.ic_run, ExerciseType.RUNNING, outdoor = true),
+    WALK(2, "Açık Hava Yürüyüş", R.drawable.ic_steps, ExerciseType.WALKING, outdoor = true),
+    RIDE(3, "Açık Hava Bisiklet", R.drawable.ic_bike, ExerciseType.BIKING, outdoor = true, showsSpeed = true),
+    HIKE(4, "Doğa Yürüyüşü", R.drawable.ic_hike, ExerciseType.HIKING, outdoor = true),
+    TREADMILL(5, "Kapalı Alan Koşu", R.drawable.ic_run, ExerciseType.RUNNING_TREADMILL, outdoor = false),
+    SPIN(6, "Kapalı Alan Bisiklet", R.drawable.ic_bike, ExerciseType.BIKING_STATIONARY, outdoor = false, hasDistance = false),
+    STRENGTH(7, "Kuvvet", R.drawable.ic_strength, ExerciseType.STRENGTH_TRAINING, outdoor = false, hasDistance = false),
     HIIT(8, "HIIT", R.drawable.ic_flash, ExerciseType.HIGH_INTENSITY_INTERVAL_TRAINING, outdoor = false, hasDistance = false),
     YOGA(9, "Yoga", R.drawable.ic_yoga, ExerciseType.YOGA, outdoor = false, hasDistance = false),
-    OTHER(10, "Other", R.drawable.ic_timer, ExerciseType.WORKOUT, outdoor = false, hasDistance = false);
+    OTHER(10, "Diğer", R.drawable.ic_timer, ExerciseType.WORKOUT, outdoor = false, hasDistance = false);
 
     companion object {
         fun of(code: Int) = entries.find { it.code == code } ?: OTHER

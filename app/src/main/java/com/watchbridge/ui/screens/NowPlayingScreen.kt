@@ -102,8 +102,8 @@ fun NowPlayingScreen(media: AmsMediaManager?) {
     ) {
         WatchScreen(MusicRed) {
             when {
-                !state.available -> NothingPlaying("Not Connected", "Connect to your iPhone first")
-                !state.hasPlayer -> NothingPlaying("Not Playing", "Start something on your iPhone")
+                !state.available -> NothingPlaying("Bağlı Değil", "Önce iPhone'una bağlan")
+                !state.hasPlayer -> NothingPlaying("Çalmıyor", "iPhone'unda bir şey başlat")
                 else -> Player(
                     state, media,
                     if (state.durationSeconds > 0f) state.elapsedAt(now) / state.durationSeconds else null
@@ -139,18 +139,18 @@ private fun Player(state: AmsMediaManager.MediaState, media: AmsMediaManager?, p
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CircleButton(
-                R.drawable.ic_skip_previous, "Previous", size = 48.dp,
+                R.drawable.ic_skip_previous, "Önceki", size = 48.dp,
                 enabled = supported(AmsConstants.COMMAND_PREVIOUS_TRACK)
             ) { media?.previousTrack() }
             // How far the track is, around the button
             Ring(progress ?: 0f, Color.White, Modifier.size(70.dp), 3.5.dp) {
                 CircleButton(
                     if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
-                    if (state.isPlaying) "Pause" else "Play", size = 58.dp
+                    if (state.isPlaying) "Duraklat" else "Oynat", size = 58.dp
                 ) { media?.togglePlayPause() }
             }
             CircleButton(
-                R.drawable.ic_skip_next, "Next", size = 48.dp,
+                R.drawable.ic_skip_next, "Sonraki", size = 48.dp,
                 enabled = supported(AmsConstants.COMMAND_NEXT_TRACK)
             ) { media?.nextTrack() }
         }
@@ -163,11 +163,11 @@ private fun Volume(
     state: AmsMediaManager.MediaState, supported: (Byte) -> Boolean, onDown: () -> Unit, onUp: () -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        VolumeButton(R.drawable.ic_volume_down, "Volume down", supported(AmsConstants.COMMAND_VOLUME_DOWN), onDown)
+        VolumeButton(R.drawable.ic_volume_down, "Sesi azalt", supported(AmsConstants.COMMAND_VOLUME_DOWN), onDown)
         Box(Modifier.width(54.dp).height(5.dp).background(SystemColors.Platter, CircleShape)) {
             Box(Modifier.fillMaxWidth(state.volume ?: 0f).fillMaxHeight().background(Color.White, CircleShape))
         }
-        VolumeButton(R.drawable.ic_volume_up, "Volume up", supported(AmsConstants.COMMAND_VOLUME_UP), onUp)
+        VolumeButton(R.drawable.ic_volume_up, "Sesi artır", supported(AmsConstants.COMMAND_VOLUME_UP), onUp)
     }
 }
 
