@@ -1,0 +1,61 @@
+person|insan
+car|araba
+motorcycle|motosiklet
+bicycle|bisiklet
+bus|otobüs
+truck|kamyon
+van|panelvan
+pickup truck|kamyonet
+minibus|minibüs
+taxi|taksi
+ambulance|ambulans
+police car|polis aracı
+fire truck|itfaiye
+tractor|traktör
+excavator|ekskavatör
+bulldozer|dozer
+wheel loader|kepçe
+crane truck|vinç
+forklift|forklift
+dump truck|damperli kamyon
+concrete mixer truck|beton mikseri
+road roller|silindir
+atv quad bike|ATV
+scooter|scooter
+tow truck|çekici
+tanker truck|tanker
+trailer|römork
+camper van|karavan
+horse cart|at arabası
+boat|tekne
+train|tren
+airplane|uçak
+helicopter|helikopter
+license plate|plaka
+traffic light|trafik ışığı
+stop sign|dur işareti
+traffic cone|trafik konisi
+dog|köpek
+cat|kedi
+bird|kuş
+horse|at
+cow|inek
+sheep|koyun
+backpack|sırt çantası
+handbag|el çantası
+suitcase|bavul
+umbrella|şemsiye
+bottle|şişe
+cup|fincan
+cell phone|cep telefonu
+laptop|laptop
+keyboard|klavye
+tv|televizyon
+chair|sandalye
+couch|kanepe
+bench|bank
+potted plant|saksı bitkisi
+book|kitap
+clock|saat
+>motorcycle|parked motorcycle
+>motorcycle|moped

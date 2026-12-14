@@ -1,0 +1,48 @@
+name: Kiriko
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  onnxruntime:
+    url: https://github.com/microsoft/onnxruntime-swift-package-manager
+    from: "1.20.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Kiriko:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: onnxruntime
+        product: onnxruntime
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Kiriko
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        NSCameraUsageDescription: HUD ve AI Radar canlı kamera görüntüsünü kullanır.
+        NSLocationWhenInUseUsageDescription: Hız, rota, pusula ve çevredeki baz istasyonları için konumunu kullanır.
+        NSBluetoothAlwaysUsageDescription: Bluetooth (BLE) OBD adaptörüne bağlanmak için kullanılır.
+        NSMotionUsageDescription: Yapay ufuk, yatış açısı, G-kuvveti ve barometre için hareket sensörlerini kullanır.
+        NSLocalNetworkUsageDescription: Wi-Fi OBD adaptörüne (192.168.0.10) bağlanmak için kullanılır.
+        UIBackgroundModes: [bluetooth-central]
+        UILaunchScreen: {}
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.varyemez.kiriko
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
