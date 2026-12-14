@@ -30,7 +30,7 @@ jobs:
           keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass android -keypass android \
             -alias galaxios -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Galaxios TR"
           export KEYSTORE_PATH="$RUNNER_TEMP/key.jks" KEYSTORE_PASSWORD=android KEY_ALIAS=galaxios KEY_PASSWORD=android
-          chmod +x gradlew
+          sed -i 's/\r$//' gradlew && chmod +x gradlew
           ./gradlew assembleRelease --console=plain
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Galaxios.apk"
 
