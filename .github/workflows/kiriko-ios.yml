@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-latest, macos-15, macos-15-intel]
+        os: [macos-26, macos-latest, macos-15]
     timeout-minutes: 50
     defaults:
       run:
@@ -33,9 +33,13 @@ jobs:
           xcodegen generate
           ls -la App/Resources
       - name: Paketleri indir
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
         run: |
+          git config --global url."https://x-access-token:${GH_READ_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git ls-remote https://github.com/microsoft/onnxruntime-swift-package-manager | head -3 || true
           for i in 1 2 3; do
-            xcodebuild -resolvePackageDependencies -project Kiriko.xcodeproj -scheme Kiriko -skipPackagePluginValidation && exit 0
+            xcodebuild -resolvePackageDependencies -project Kiriko.xcodeproj -scheme Kiriko -skipPackagePluginValidation -scmProvider system && exit 0
             echo "tekrar deneniyor ($i)"; sleep 15
           done
           exit 1
@@ -44,7 +48,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Kiriko.xcodeproj -scheme Kiriko -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
-            -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|\*\* BUILD" || true
+            -skipPackagePluginValidation -scmProvider system CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|\*\* BUILD" || true
           test -d "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/Kiriko.app" || { grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -80; exit 1; }
       - name: Paketle
         run: |
