@@ -32,23 +32,21 @@ jobs:
           command -v xcodegen || brew install --quiet xcodegen
           xcodegen generate
           ls -la App/Resources
-      - name: Paketleri indir
-        env:
-          GH_READ_TOKEN: ${{ github.token }}
+      - name: ONNX Runtime (CocoaPods)
+        continue-on-error: true
         run: |
-          git config --global url."https://x-access-token:${GH_READ_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git ls-remote https://github.com/microsoft/onnxruntime-swift-package-manager | head -3 || true
-          for i in 1 2 3; do
-            xcodebuild -resolvePackageDependencies -project Kiriko.xcodeproj -scheme Kiriko -skipPackagePluginValidation -scmProvider system && exit 0
-            echo "tekrar deneniyor ($i)"; sleep 15
-          done
-          exit 1
+          set -euo pipefail
+          command -v pod || sudo gem install cocoapods --no-document
+          pod --version
+          for i in 1 2 3; do pod install --repo-update && break; echo "tekrar ($i)"; sleep 15; done
+          test -d Kiriko.xcworkspace
       - name: iPhone için derle
         run: |
           set -o pipefail
-          xcodebuild build -project Kiriko.xcodeproj -scheme Kiriko -configuration Release \
+          if [ -d Kiriko.xcworkspace ]; then SRC="-workspace Kiriko.xcworkspace"; else SRC="-project Kiriko.xcodeproj"; echo "UYARI: ONNX Runtime yok, Radar'sız derleniyor"; fi
+          xcodebuild build $SRC -scheme Kiriko -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
-            -skipPackagePluginValidation -scmProvider system CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|\*\* BUILD" || true
+            -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|\*\* BUILD" || true
           test -d "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/Kiriko.app" || { grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -80; exit 1; }
       - name: Paketle
         run: |

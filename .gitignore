@@ -1,2 +1,5 @@
 kiriko-ios/Kiriko.xcodeproj/
 kiriko-ios/App/Info.plist
+kiriko-ios/Kiriko.xcworkspace/
+kiriko-ios/Pods/
+kiriko-ios/Podfile.lock

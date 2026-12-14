@@ -4,11 +4,6 @@ options:
     iOS: "16.0"
   createIntermediateGroups: true
 
-packages:
-  onnxruntime:
-    url: https://github.com/microsoft/onnxruntime-swift-package-manager
-    from: "1.20.0"
-
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
@@ -21,9 +16,6 @@ targets:
     type: application
     platform: iOS
     sources: [App]
-    dependencies:
-      - package: onnxruntime
-        product: onnxruntime
     info:
       path: App/Info.plist
       properties:

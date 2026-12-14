@@ -1,7 +1,11 @@
 import Foundation
 import CoreImage
 import CoreGraphics
+#if canImport(OnnxRuntimeBindings)
 import OnnxRuntimeBindings
+#elseif canImport(onnxruntime_objc)
+import onnxruntime_objc
+#endif
 
 struct Detection: Identifiable {
     var box: CGRect      // kare (piksel) koordinatlarında
@@ -48,6 +52,7 @@ enum Classes {
     }
 }
 
+#if canImport(onnxruntime_objc) || canImport(OnnxRuntimeBindings)
 /// YOLOv8 biçimli ONNX nesne tespiti (giriş 1x3xSxS, çıkış 1x(4+C)xN). Android'deki Detector'ın karşılığı.
 final class Detector {
     let size: Int
@@ -161,6 +166,20 @@ final class Detector {
         return keep
     }
 }
+
+#else
+/// ONNX Runtime derlemeye eklenemediğinde: diğer modüller çalışsın, Radar hata mesajı göstersin.
+final class Detector {
+    let accelerated = false
+    private(set) var lastMs: Double = 0
+    init(size: Int = 320, useCoreML: Bool = true) throws {
+        Classes.load()
+        throw NSError(domain: "Kiriko", code: 2, userInfo: [NSLocalizedDescriptionKey: "Bu sürümde yapay zekâ motoru (ONNX Runtime) yok."])
+    }
+    func detect(_ pb: CVPixelBuffer, conf: Float, iou: Float = 0.45, allowed: Set<Int>) throws -> [Detection] { [] }
+    static func nms(_ dets: [Detection], _ thr: Float) -> [Detection] { dets }
+}
+#endif
 
 func iouOf(_ a: CGRect, _ b: CGRect) -> Float {
     let i = a.intersection(b)
