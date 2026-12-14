@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel, macos-latest]
     timeout-minutes: 50
     defaults:
       run:
@@ -22,7 +26,7 @@ jobs:
       - name: Projeyi oluştur
         run: |
           set -euo pipefail
-          XCODE=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode_15*.app 2>/dev/null | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
           command -v xcodegen || brew install --quiet xcodegen
@@ -46,6 +50,6 @@ jobs:
           ls -la "$RUNNER_TEMP/Kiriko.ipa"
       - uses: actions/upload-artifact@v4
         with:
-          name: Kiriko-ipa
+          name: Kiriko-ipa-${{ matrix.os }}
           path: ${{ runner.temp }}/Kiriko.ipa
           if-no-files-found: error
