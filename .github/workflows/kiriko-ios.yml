@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 50
     defaults:
       run:
@@ -22,12 +22,19 @@ jobs:
       - name: Projeyi oluştur
         run: |
           set -euo pipefail
-          XCODE=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
           command -v xcodegen || brew install --quiet xcodegen
           xcodegen generate
           ls -la App/Resources
+      - name: Paketleri indir
+        run: |
+          for i in 1 2 3; do
+            xcodebuild -resolvePackageDependencies -project Kiriko.xcodeproj -scheme Kiriko -skipPackagePluginValidation && exit 0
+            echo "tekrar deneniyor ($i)"; sleep 15
+          done
+          exit 1
       - name: iPhone için derle
         run: |
           set -o pipefail
