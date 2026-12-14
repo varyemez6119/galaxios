@@ -1,0 +1,42 @@
+name: Watch app
+
+on:
+  push:
+    paths: [app/**, .github/workflows/android.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build the watch app
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)".*/\1/p' ios/project.yml | head -1)
+          IFS=. read -r A B C <<< "$VERSION_NAME"
+          export VERSION_NAME VERSION_CODE=$((A * 10000 + B * 100 + C))
+          # A signing key made for this build only. Install with install-watch.ps1 after removing the old app.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass android -keypass android \
+            -alias galaxios -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Galaxios TR"
+          export KEYSTORE_PATH="$RUNNER_TEMP/key.jks" KEYSTORE_PASSWORD=android KEY_ALIAS=galaxios KEY_PASSWORD=android
+          chmod +x gradlew
+          ./gradlew assembleRelease --console=plain
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Galaxios.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Galaxios-apk
+          path: ${{ runner.temp }}/Galaxios.apk
+          if-no-files-found: error
+          retention-days: 30
