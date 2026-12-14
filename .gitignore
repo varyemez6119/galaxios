@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+ios/*.xcodeproj
+ios/App/Info.plist

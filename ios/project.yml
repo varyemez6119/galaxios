@@ -1,0 +1,42 @@
+name: SaatKopru
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  SaatKopru:
+    type: application
+    platform: iOS
+    sources: [App]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: SaatKöprü
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        NSBluetoothAlwaysUsageDescription: Galaxy Watch'una bağlanıp sağlık verisini alır, hava durumu ve yol tarifini gönderir.
+        NSHealthUpdateUsageDescription: Saatindeki nabız ve adımları Apple Sağlık'a kaydeder.
+        NSHealthShareUsageDescription: SaatKöprü Sağlık verilerini okumaz, sadece kaydeder.
+        NSLocationWhenInUseUsageDescription: Hava durumu ve yol tarifi için konumunu kullanır.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Uygulama kapalıyken de saatindeki hava durumu ve yol tarifini güncel tutar.
+        UIBackgroundModes: [bluetooth-central, location]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/SaatKopru.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.varyemez.saatkopru

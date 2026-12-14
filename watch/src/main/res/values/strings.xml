@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SaatKöprü</string>
+    <string name="weather_complication">Hava durumu</string>
+</resources>

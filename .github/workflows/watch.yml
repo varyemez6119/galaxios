@@ -1,0 +1,35 @@
+name: Saat uygulamasi
+
+on:
+  push:
+    paths: [watch/**, "*.kts", .github/workflows/watch.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Derle
+        run: |
+          set -euo pipefail
+          # Bu derlemeye özel imza. Güncellerken saate-yukle.ps1 eskisini kaldırıp kurar.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass android -keypass android \
+              -alias saatkopru -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SaatKopru"
+          export KEYSTORE_PATH="$RUNNER_TEMP/key.jks" KEYSTORE_PASSWORD=android KEY_ALIAS=saatkopru KEY_PASSWORD=android
+          sed -i 's/\r$//' gradlew && chmod +x gradlew
+          ./gradlew :watch:assembleRelease --console=plain
+          cp watch/build/outputs/apk/release/watch-release.apk "$RUNNER_TEMP/SaatKopru.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaatKopru-apk
+          path: ${{ runner.temp }}/SaatKopru.apk
+          if-no-files-found: error
