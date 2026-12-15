@@ -21,8 +21,9 @@ struct KirikoApp: App {
 
 struct RootView: View {
     @AppStorage("tab") private var tab = "dash"
-    @StateObject private var obd = ObdEngine.shared
-    @StateObject private var sensors = SensorHub.shared
+    // Paylaşılan nesneler burada gözlenmez: her sensör güncellemesinde tüm sekmelerin yeniden çizilmesini önler
+    private let obd = ObdEngine.shared
+    private let sensors = SensorHub.shared
 
     var body: some View {
         TabView(selection: $tab) {

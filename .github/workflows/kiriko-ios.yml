@@ -32,24 +32,10 @@ jobs:
           command -v xcodegen || brew install --quiet xcodegen
           xcodegen generate
           ls -la App/Resources
-      - name: ONNX Runtime (CocoaPods)
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          command -v pod || sudo gem install cocoapods --no-document
-          pod --version
-          pod repo update >/dev/null 2>&1 || true
-          for v in 1.23.2 1.22.0 1.21.0 1.20.0 1.19.2 1.18.0; do
-            sed -i '' -E "s/pod 'onnxruntime-objc'.*/pod 'onnxruntime-objc', '$v'/" Podfile
-            echo "== onnxruntime-objc $v deneniyor"
-            if pod install; then echo "ORT $v kuruldu"; break; fi
-            rm -rf Pods Kiriko.xcworkspace Podfile.lock
-          done
-          test -d Kiriko.xcworkspace
       - name: iPhone için derle
         run: |
           set -o pipefail
-          if [ -d Kiriko.xcworkspace ]; then SRC="-workspace Kiriko.xcworkspace"; else SRC="-project Kiriko.xcodeproj"; echo "UYARI: ONNX Runtime yok, Radar'sız derleniyor"; fi
+          SRC="-project Kiriko.xcodeproj"
           xcodebuild build $SRC -scheme Kiriko -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
             -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unre|\*\* BUILD" || true

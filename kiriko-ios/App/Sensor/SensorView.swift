@@ -125,6 +125,15 @@ struct SensorView: View {
             if s.locationDenied {
                 KCard(tint: K.red) { Text("Konum izni kapalı. Ayarlar → Kiriko → Konum → Uygulamayı Kullanırken.") }
             }
+            KCard(padding: 0) {
+                TrackMap(track: s.track, follow: .follow, interactive: true)
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .overlay(alignment: .bottomLeading) {
+                        Text("İz: \(Fmt.dist(s.distance))").font(.caption.bold()).padding(6)
+                            .background(Capsule().fill(.black.opacity(0.6))).padding(8)
+                    }
+            }
             KCard {
                 Text("KONUM").font(.caption2.bold()).foregroundColor(K.blue)
                 if let l = s.location {

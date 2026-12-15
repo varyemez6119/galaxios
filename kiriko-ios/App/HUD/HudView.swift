@@ -1,12 +1,14 @@
 import SwiftUI
 
 struct HudView: View {
-    @EnvironmentObject var s: SensorHub
-    @EnvironmentObject var obd: ObdEngine
+    // Gözlemlenmez: HUD kendi zamanlayıcısıyla (TimelineView) çizilir, sekme çubuğu donmaz
+    private var s: SensorHub { SensorHub.shared }
+    private var obd: ObdEngine { ObdEngine.shared }
     @StateObject private var store = HudStore()
     @StateObject private var camera = CameraFeed(frames: false)
     @AppStorage("hud.camera") private var cameraOn = true
-    @AppStorage("hud.fullscreen") private var fullscreen = false
+    @State private var fullscreen = false
+    @State private var controlsHidden = false
     @State private var editing = false
     @State private var selected: String?
     @State private var showThemes = false
@@ -27,6 +29,18 @@ struct HudView: View {
                     Color.black.ignoresSafeArea()
                 }
 
+                ForEach(widgets.filter { $0.type == .map }) { w in
+                    let ws = HudDraw.widgetSize(w, short: short)
+                    TimelineView(.periodic(from: .now, by: 3)) { _ in
+                        TrackMap(track: s.track, follow: .followWithHeading, interactive: false)
+                    }
+                    .frame(width: ws.width, height: ws.height)
+                    .clipShape(RoundedRectangle(cornerRadius: min(ws.width, ws.height) * 0.12))
+                    .opacity(store.layout.opacity * 0.9)
+                    .position(x: w.x * size.width, y: w.y * size.height)
+                    .allowsHitTesting(false)
+                }
+
                 TimelineView(.periodic(from: .now, by: 1.0 / 20)) { tl in
                     Canvas { ctx, sz in
                         let data = makeData(now: tl.date, landscape: landscape)
@@ -40,6 +54,12 @@ struct HudView: View {
                     }
                 }
                 .allowsHitTesting(false)
+
+                // Boş yere dokununca düğmeleri gizle/göster
+                if !editing {
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture { withAnimation { controlsHidden.toggle() } }
+                }
 
                 if editing {
                     ForEach(widgets) { w in
@@ -181,8 +201,12 @@ struct HudView: View {
             }
             .padding(.horizontal)
             .padding(.top, 6)
-            .opacity(fullscreen && !editing ? 0.35 : 1)
+            .opacity(controlsHidden && !editing ? 0 : 1)
+            .allowsHitTesting(!(controlsHidden && !editing))
             Spacer()
+            if controlsHidden && !editing {
+                Text("Düğmeler için ekrana dokun").font(.caption2).foregroundColor(.white.opacity(0.5)).padding(.bottom, 6)
+            }
             if editing {
                 Text("Sürükle: taşı · İki parmak: büyüt/küçült · Dokun: seç")
                     .font(.caption).padding(8).background(Capsule().fill(.black.opacity(0.6)))

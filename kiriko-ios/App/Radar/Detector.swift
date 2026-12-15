@@ -1,11 +1,7 @@
 import Foundation
 import CoreImage
 import CoreGraphics
-#if canImport(OnnxRuntimeBindings)
-import OnnxRuntimeBindings
-#elseif canImport(onnxruntime_objc)
-import onnxruntime_objc
-#endif
+
 
 struct Detection: Identifiable {
     var box: CGRect      // kare (piksel) koordinatlarında
@@ -52,43 +48,23 @@ enum Classes {
     }
 }
 
-#if canImport(onnxruntime_objc) || canImport(OnnxRuntimeBindings)
+#if canImport(OrtC)
 /// YOLOv8 biçimli ONNX nesne tespiti (giriş 1x3xSxS, çıkış 1x(4+C)xN). Android'deki Detector'ın karşılığı.
 final class Detector {
     let size: Int
-    private let env: ORTEnv
-    private let session: ORTSession
-    private let inputName: String
-    private let outputName: String
+    private let model: OrtModel
     private let ci = CIContext(options: [.cacheIntermediates: false])
     private var rgba: [UInt8]
     private var input: [Float]
     private(set) var lastMs: Double = 0
-    let accelerated: Bool
+    var accelerated: Bool { model.accelerated }
 
     init(size: Int = 320, useCoreML: Bool = true) throws {
         Classes.load()
         guard let path = Bundle.main.path(forResource: "kiriko_vision", ofType: "onnx") else {
             throw NSError(domain: "Kiriko", code: 1, userInfo: [NSLocalizedDescriptionKey: "Model dosyası bulunamadı"])
         }
-        env = try ORTEnv(loggingLevel: .warning)
-        func make(_ coreml: Bool) throws -> ORTSession {
-            let opts = try ORTSessionOptions()
-            try opts.setGraphOptimizationLevel(.all)
-            try opts.setIntraOpNumThreads(4)
-            if coreml {
-                let c = ORTCoreMLExecutionProviderOptions()
-                try opts.appendCoreMLExecutionProvider(with: c)
-            }
-            return try ORTSession(env: env, modelPath: path, sessionOptions: opts)
-        }
-        var acc = false
-        var s: ORTSession
-        if useCoreML, let x = try? make(true) { s = x; acc = true } else { s = try make(false) }
-        session = s
-        accelerated = acc
-        inputName = try session.inputNames().first ?? "images"
-        outputName = try session.outputNames().first ?? "output0"
+        if useCoreML, let m = try? OrtModel(path: path, coreML: true) { model = m } else { model = try OrtModel(path: path, coreML: false) }
         self.size = size
         rgba = [UInt8](repeating: 0, count: size * size * 4)
         input = [Float](repeating: 0, count: 3 * size * size)
@@ -121,14 +97,9 @@ final class Detector {
                 }
             }
         }
-        let data = input.withUnsafeBufferPointer { NSMutableData(bytes: $0.baseAddress!, length: $0.count * MemoryLayout<Float>.size) }
-        let tensor = try ORTValue(tensorData: data, elementType: .float, shape: [1, 3, NSNumber(value: size), NSNumber(value: size)])
-        let outs = try session.run(withInputs: [inputName: tensor], outputNames: [outputName], runOptions: nil)
-        guard let o = outs[outputName] else { return [] }
-        let shape = try o.tensorTypeAndShapeInfo().shape.map { $0.intValue }
+        let (od, shape) = try model.run(&input, shape: [1, 3, Int64(size), Int64(size)])
         guard shape.count == 3 else { return [] }
         let ch = shape[1], n = shape[2]
-        let od = try o.tensorData() as Data
         var dets: [Detection] = []
         od.withUnsafeBytes { raw in
             let f = raw.bindMemory(to: Float.self)

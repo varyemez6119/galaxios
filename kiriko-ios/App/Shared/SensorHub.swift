@@ -52,6 +52,8 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var maxLeanRight: Double = 0
     @Published var distance: Double = 0
     @Published var startedAt = Date()
+    /// Gidilen yol (harita izi)
+    @Published var track: [CLLocationCoordinate2D] = []
 
     /// Ekran yönü; yatış ve kamera yönü buna göre hesaplanır.
     var interfaceOrientation: UIInterfaceOrientation = .portrait
@@ -64,6 +66,7 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
     private var lastLoc: CLLocation?
     private var lastAlt: (Double, Date)?
     private var smoothLat = 0.0, smoothLong = 0.0
+    private var motionTick = 0
 
     func start() {
         guard !started else { return }
@@ -107,7 +110,7 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
     }
 
     func resetRecords() {
-        maxSpeed = 0; maxG = 0; maxLeanLeft = 0; maxLeanRight = 0; distance = 0; startedAt = Date()
+        maxSpeed = 0; maxG = 0; maxLeanLeft = 0; maxLeanRight = 0; distance = 0; startedAt = Date(); track = []
     }
 
     private func startMotion() {
@@ -161,6 +164,9 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
             camHeading = h
         }
 
+        // Ekranı 15 Hz'de güncelle (30 Hz ölçüm); ana iş parçacığını boğmamak için
+        motionTick += 1
+        if motionTick % 2 != 0 { return }
         DispatchQueue.main.async {
             self.hasMotion = true
             self.pitch = pitch
@@ -208,6 +214,12 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
             distance += loc.distance(from: last)
         }
         if loc.horizontalAccuracy < 30 { lastLoc = loc }
+        if loc.horizontalAccuracy < 40 {
+            if let last = track.last {
+                if CLLocation(latitude: last.latitude, longitude: last.longitude).distance(from: loc) > 5 { track.append(loc.coordinate) }
+            } else { track.append(loc.coordinate) }
+            if track.count > 5000 { track.removeFirst(track.count - 5000) }
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {

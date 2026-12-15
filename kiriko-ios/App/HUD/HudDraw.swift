@@ -13,6 +13,11 @@ enum HudDraw {
         let lw = max(1.2, min(w, h) * 0.018) * t.lineWeight
         switch type {
         case .frame: frame(g, w, h, t, lw)
+        case .map:
+            // Haritanın kendisi ayrı katmanda; burada sadece çerçeve
+            let r = CGRect(x: -w / 2, y: -h / 2, width: w, height: h)
+            g.stroke(Path(roundedRect: r, cornerRadius: min(w, h) * 0.12), with: .color(t.primary), lineWidth: lw * 1.2)
+            text(g, "GPS", CGPoint(x: -w / 2 + h * 0.1, y: -h / 2 + h * 0.09), size: h * 0.08, color: t.accent, weight: .bold, anchor: .leading)
         case .speed:
             arcGauge(g, w, h, t, lw, value: d.speed, max: 200, text: d.speed.map { "\(Int($0.rounded()))" } ?? "--", unit: "km/sa", label: "HIZ")
         case .rpm:

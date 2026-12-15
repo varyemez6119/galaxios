@@ -63,7 +63,7 @@ enum HudTheme: String, CaseIterable, Codable, Identifiable {
 
 /// Gösterge türleri. width/height ekranın kısa kenarına oran.
 enum WidgetType: String, CaseIterable, Codable, Identifiable {
-    case frame, speed, compass, horizon, altitude, gforce, clock, battery, coords, tilt, pressure, worldHorizon, max
+    case frame, speed, compass, horizon, altitude, gforce, clock, battery, coords, tilt, pressure, worldHorizon, max, map
     case rpm, coolant, throttle, load, fuel, voltage, intake
     var id: String { rawValue }
 
@@ -82,6 +82,7 @@ enum WidgetType: String, CaseIterable, Codable, Identifiable {
         case .pressure: return "Basınç"
         case .worldHorizon: return "Gerçek ufuk çizgisi (kamera)"
         case .max: return "Maksimumlar"
+        case .map: return "GPS haritası"
         case .rpm: return "Devir (OBD)"
         case .coolant: return "Su sıcaklığı (OBD)"
         case .throttle: return "Gaz kelebeği (OBD)"
@@ -95,6 +96,7 @@ enum WidgetType: String, CaseIterable, Codable, Identifiable {
     var size: CGSize {
         switch self {
         case .frame: return CGSize(width: 0.55, height: 0.55)
+        case .map: return CGSize(width: 0.42, height: 0.42)
         case .speed, .rpm: return CGSize(width: 0.42, height: 0.34)
         case .compass: return CGSize(width: 0.80, height: 0.16)
         case .horizon: return CGSize(width: 0.40, height: 0.40)
@@ -136,6 +138,7 @@ struct HudLayout: Codable {
         HudWidget(type: .altitude, x: 0.27, y: 0.86, scale: 0.9),
         HudWidget(type: .tilt, x: 0.75, y: 0.86, scale: 0.9),
         HudWidget(type: .max, x: 0.5, y: 0.94, scale: 0.9),
+        HudWidget(type: .map, x: 0.8, y: 0.27, scale: 0.75),
     ]
 
     static let defaultLandscape: [HudWidget] = [
@@ -148,6 +151,7 @@ struct HudLayout: Codable {
         HudWidget(type: .horizon, x: 0.87, y: 0.6, scale: 0.85),
         HudWidget(type: .altitude, x: 0.13, y: 0.9, scale: 0.75),
         HudWidget(type: .tilt, x: 0.87, y: 0.9, scale: 0.75),
+        HudWidget(type: .map, x: 0.87, y: 0.3, scale: 0.7),
     ]
 }
 
