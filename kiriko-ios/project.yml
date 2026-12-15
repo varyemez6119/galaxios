@@ -34,9 +34,6 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
-    configFiles:
-      Debug: ort.xcconfig
-      Release: ort.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.varyemez.kiriko

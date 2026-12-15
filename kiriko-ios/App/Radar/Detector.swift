@@ -1,6 +1,7 @@
 import Foundation
 import CoreImage
 import CoreGraphics
+import CoreML
 
 
 struct Detection: Identifiable {
@@ -48,26 +49,28 @@ enum Classes {
     }
 }
 
-#if canImport(OrtC)
-/// YOLOv8 biçimli ONNX nesne tespiti (giriş 1x3xSxS, çıkış 1x(4+C)xN). Android'deki Detector'ın karşılığı.
+/// YOLOv8 biçimli nesne tespiti, Core ML ile (iPhone'un yapay zekâ çipinde).
+/// Model: Android'deki kiriko_vision.onnx'in Core ML'e çevrilmiş hali (giriş 1x3x320x320, çıkış 1x(4+C)xN).
 final class Detector {
-    let size: Int
-    private let model: OrtModel
+    let size = 320
+    private var model: MLModel
     private let ci = CIContext(options: [.cacheIntermediates: false])
     private var rgba: [UInt8]
-    private var input: [Float]
+    private let input: MLMultiArray
     private(set) var lastMs: Double = 0
-    var accelerated: Bool { model.accelerated }
+    private(set) var accelerated = true
 
     init(size: Int = 320, useCoreML: Bool = true) throws {
         Classes.load()
-        guard let path = Bundle.main.path(forResource: "kiriko_vision", ofType: "onnx") else {
+        guard let url = Bundle.main.url(forResource: "KirikoVision", withExtension: "mlmodelc") else {
             throw NSError(domain: "Kiriko", code: 1, userInfo: [NSLocalizedDescriptionKey: "Model dosyası bulunamadı"])
         }
-        if useCoreML, let m = try? OrtModel(path: path, coreML: true) { model = m } else { model = try OrtModel(path: path, coreML: false) }
-        self.size = size
-        rgba = [UInt8](repeating: 0, count: size * size * 4)
-        input = [Float](repeating: 0, count: 3 * size * size)
+        let cfg = MLModelConfiguration()
+        cfg.computeUnits = useCoreML ? .all : .cpuOnly
+        model = try MLModel(contentsOf: url, configuration: cfg)
+        accelerated = useCoreML
+        rgba = [UInt8](repeating: 0, count: 320 * 320 * 4)
+        input = try MLMultiArray(shape: [1, 3, 320, 320], dataType: .float32)
     }
 
     /// Dikey kamera karesinde nesneleri bulur. Kutular kare piksel koordinatlarında döner.
@@ -82,45 +85,64 @@ final class Detector {
         let scaled = img.transformed(by: CGAffineTransform(scaleX: r, y: r).concatenating(CGAffineTransform(translationX: dx, y: dy)))
         let gray = CIImage(color: CIColor(red: 114 / 255, green: 114 / 255, blue: 114 / 255)).cropped(to: CGRect(x: 0, y: 0, width: S, height: S))
         let composed = scaled.composited(over: gray)
+        let sz = size
         rgba.withUnsafeMutableBytes { buf in
-            ci.render(composed, toBitmap: buf.baseAddress!, rowBytes: size * 4,
+            ci.render(composed, toBitmap: buf.baseAddress!, rowBytes: sz * 4,
                       bounds: CGRect(x: 0, y: 0, width: S, height: S), format: .RGBA8,
                       colorSpace: CGColorSpaceCreateDeviceRGB())
         }
         let area = size * size
+        let out = input.dataPointer.bindMemory(to: Float.self, capacity: 3 * area)
         rgba.withUnsafeBufferPointer { px in
-            input.withUnsafeMutableBufferPointer { out in
-                for i in 0..<area {
-                    out[i] = Float(px[i * 4]) / 255
-                    out[area + i] = Float(px[i * 4 + 1]) / 255
-                    out[2 * area + i] = Float(px[i * 4 + 2]) / 255
-                }
+            for i in 0..<area {
+                out[i] = Float(px[i * 4]) / 255
+                out[area + i] = Float(px[i * 4 + 1]) / 255
+                out[2 * area + i] = Float(px[i * 4 + 2]) / 255
             }
         }
-        let (od, shape) = try model.run(&input, shape: [1, 3, Int64(size), Int64(size)])
-        guard shape.count == 3 else { return [] }
-        let ch = shape[1], n = shape[2]
+        let provider = try MLDictionaryFeatureProvider(dictionary: ["images": MLFeatureValue(multiArray: input)])
+        let result: MLFeatureProvider
+        do {
+            result = try model.prediction(from: provider)
+        } catch where accelerated {
+            // Sinir motoru bu modeli çalıştıramazsa işlemciye geç
+            let cfg = MLModelConfiguration(); cfg.computeUnits = .cpuOnly
+            if let url = Bundle.main.url(forResource: "KirikoVision", withExtension: "mlmodelc") { model = try MLModel(contentsOf: url, configuration: cfg) }
+            accelerated = false
+            result = try model.prediction(from: provider)
+        }
+        let name = result.featureNames.contains("output0") ? "output0" : (result.featureNames.first ?? "output0")
+        guard let o = result.featureValue(for: name)?.multiArrayValue, o.shape.count == 3 else { return [] }
+        let ch = o.shape[1].intValue, n = o.shape[2].intValue
+        let s1 = o.strides[1].intValue, s2 = o.strides[2].intValue
+        var vals = [Float](repeating: 0, count: ch * n)
+        if o.dataType == .float16 {
+            let p = o.dataPointer.bindMemory(to: Float16.self, capacity: o.count)
+            for c in 0..<ch { for i in 0..<n { vals[c * n + i] = Float(p[c * s1 + i * s2]) } }
+        } else if o.dataType == .double {
+            let p = o.dataPointer.bindMemory(to: Double.self, capacity: o.count)
+            for c in 0..<ch { for i in 0..<n { vals[c * n + i] = Float(p[c * s1 + i * s2]) } }
+        } else {
+            let p = o.dataPointer.bindMemory(to: Float.self, capacity: o.count)
+            for c in 0..<ch { for i in 0..<n { vals[c * n + i] = p[c * s1 + i * s2] } }
+        }
         var dets: [Detection] = []
-        od.withUnsafeBytes { raw in
-            let f = raw.bindMemory(to: Float.self)
-            let map = Classes.channel
-            for i in 0..<n {
-                var best: Float = 0
-                var bestC = -1
-                for c in 4..<ch {
-                    let s = f[c * n + i]
-                    if s > best { best = s; bestC = c - 4 }
-                }
-                if best < conf || bestC < 0 { continue }
-                if bestC < map.count { bestC = map[bestC] }
-                if bestC < 0 || !allowed.contains(bestC) { continue }
-                let cx = CGFloat(f[i]), cy = CGFloat(f[n + i]), w = CGFloat(f[2 * n + i]), h = CGFloat(f[3 * n + i])
-                // CIImage'ın y ekseni aşağıdan yukarı; render sonucu üstten başlar, letterbox simetrik olduğu için aynı
-                let x1 = ((cx - w / 2) - dx) / r, y1 = ((cy - h / 2) - dy) / r
-                let x2 = ((cx + w / 2) - dx) / r, y2 = ((cy + h / 2) - dy) / r
-                let box = CGRect(x: max(0, x1), y: max(0, y1), width: min(iw, x2) - max(0, x1), height: min(ih, y2) - max(0, y1))
-                if box.width > 1 && box.height > 1 { dets.append(Detection(box: box, cls: bestC, score: best)) }
+        let map = Classes.channel
+        for i in 0..<n {
+            var best: Float = 0
+            var bestC = -1
+            for c in 4..<ch {
+                let s = vals[c * n + i]
+                if s > best { best = s; bestC = c - 4 }
             }
+            if best < conf || bestC < 0 { continue }
+            if bestC < map.count { bestC = map[bestC] }
+            if bestC < 0 || !allowed.contains(bestC) { continue }
+            let cx = CGFloat(vals[i]), cy = CGFloat(vals[n + i]), w = CGFloat(vals[2 * n + i]), h = CGFloat(vals[3 * n + i])
+            let x1 = ((cx - w / 2) - dx) / r, y1 = ((cy - h / 2) - dy) / r
+            let x2 = ((cx + w / 2) - dx) / r, y2 = ((cy + h / 2) - dy) / r
+            let box = CGRect(x: max(0, x1), y: max(0, y1), width: min(iw, x2) - max(0, x1), height: min(ih, y2) - max(0, y1))
+            if box.width > 1 && box.height > 1 { dets.append(Detection(box: box, cls: bestC, score: best)) }
         }
         lastMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
         return Detector.nms(dets, iou)
@@ -137,20 +159,6 @@ final class Detector {
         return keep
     }
 }
-
-#else
-/// ONNX Runtime derlemeye eklenemediğinde: diğer modüller çalışsın, Radar hata mesajı göstersin.
-final class Detector {
-    let accelerated = false
-    private(set) var lastMs: Double = 0
-    init(size: Int = 320, useCoreML: Bool = true) throws {
-        Classes.load()
-        throw NSError(domain: "Kiriko", code: 2, userInfo: [NSLocalizedDescriptionKey: "Bu sürümde yapay zekâ motoru (ONNX Runtime) yok."])
-    }
-    func detect(_ pb: CVPixelBuffer, conf: Float, iou: Float = 0.45, allowed: Set<Int>) throws -> [Detection] { [] }
-    static func nms(_ dets: [Detection], _ thr: Float) -> [Detection] { dets }
-}
-#endif
 
 func iouOf(_ a: CGRect, _ b: CGRect) -> Float {
     let i = a.intersection(b)
