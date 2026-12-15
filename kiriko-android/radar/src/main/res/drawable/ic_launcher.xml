@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiriko AI Radar: radar ekrani + tarama huzmesi + hedef kutusu -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#070D1C" android:pathData="M0,0h108v108h-108z" />
+    <!-- tarama huzmesi -->
+    <path android:fillColor="#5538B6FF" android:pathData="M54,54 L54,20 A34,34 0 0,1 84,38 Z" />
+    <!-- halkalar -->
+    <path android:strokeColor="#38B6FF" android:strokeWidth="3"
+        android:pathData="M54,20a34,34 0 1,0 0.01,0z" />
+    <path android:strokeColor="#2A7FC4" android:strokeWidth="2"
+        android:pathData="M54,32a22,22 0 1,0 0.01,0z" />
+    <path android:strokeColor="#1F5C94" android:strokeWidth="1.5"
+        android:pathData="M54,44a10,10 0 1,0 0.01,0z M54,18V90 M18,54H90" />
+    <!-- tarama cizgisi -->
+    <path android:strokeColor="#9FE0FF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M54,54 L84,38" />
+    <!-- hedefler -->
+    <path android:fillColor="#33E05A" android:pathData="M66,64m-3.5,0a3.5,3.5 0 1,1 7,0a3.5,3.5 0 1,1 -7,0" />
+    <path android:fillColor="#FF4D4D" android:pathData="M40,42m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0" />
+    <path android:fillColor="#FFC23D" android:pathData="M70,44m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0" />
+    <!-- K harfi -->
+    <path android:strokeColor="#ECF1FA" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M46,62V80 M58,62L48,71L58,80" />
+</vector>

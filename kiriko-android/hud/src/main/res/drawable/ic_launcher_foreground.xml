@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiriko HUD ikonu: hız yayı (mavi), pil yayı (turuncu), nişangah ve merkez halkası. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dış hız yayı (parıltı + çizgi) -->
+    <path
+        android:pathData="M32.7,68.9 A26,26 0 0,1 71.06,34.37"
+        android:strokeWidth="7"
+        android:strokeColor="#3328BDFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M32.7,68.9 A26,26 0 0,1 71.06,34.37"
+        android:strokeWidth="3.6"
+        android:strokeColor="#FF28BDFF"
+        android:strokeLineCap="round" />
+    <!-- Sağ turuncu yay -->
+    <path
+        android:pathData="M73.32,36.6 A26,26 0 0,1 76.05,67.78"
+        android:strokeWidth="7"
+        android:strokeColor="#33FF8A35"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M73.32,36.6 A26,26 0 0,1 76.05,67.78"
+        android:strokeWidth="3.6"
+        android:strokeColor="#FFFF8A35"
+        android:strokeLineCap="round" />
+    <!-- İç çentikler -->
+    <path
+        android:pathData="M37.2,65.8 L39.5,64.2 M34.6,57.5 L37.3,57 M34.8,49 L37.5,49.6 M37.8,41.3 L40.1,42.8 M43.6,35.6 L45,38 M51.4,32.6 L51.7,35.4"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FF8ADFFF"
+        android:strokeLineCap="round" />
+    <!-- Nişangah -->
+    <path
+        android:pathData="M54,38 L54,47 M54,61 L54,70 M38,54 L47,54 M61,54 L70,54"
+        android:strokeWidth="2"
+        android:strokeColor="#FFE8F7FF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,50 A4,4 0 1,1 53.99,50 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFFF8A35" />
+    <path
+        android:fillColor="#FFFF8A35"
+        android:pathData="M54,52.6 A1.4,1.4 0 1,1 53.99,52.6 Z" />
+    <!-- Alt çubuk -->
+    <path
+        android:pathData="M45,78.5 L63,78.5"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFF8A35"
+        android:strokeLineCap="round" />
+</vector>

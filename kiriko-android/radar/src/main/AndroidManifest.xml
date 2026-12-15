@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- Android Auto: dashboard drawn on the car screen as a navigation-category app -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+
+    <application>
+        <activity android:theme="@style/AppTheme"
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/car_shortcuts" />
+        </activity>
+        <activity android:theme="@style/AppTheme"
+            android:name=".MapActivity"
+            android:exported="false"
+            android:label="Plaka Haritası" />
+        <activity android:theme="@style/AppTheme"
+            android:name=".ScanActivity"
+            android:exported="true"
+            android:label="Video analizi"
+            android:launchMode="singleTop">
+            <!-- Galeri: Paylas -> Kiriko AI Radar -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+        <activity android:theme="@style/AppTheme"
+            android:name=".ReportActivity"
+            android:exported="false"
+            android:label="Rapor" />
+        <service
+            android:name=".ScanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing|dataSync" />
+
+        <meta-data android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
+        <service android:name=".car.CarDashService" android:exported="true"
+            android:label="Kiriko AI Radar" android:icon="@drawable/ic_launcher">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+        <activity android:name=".car.CarScreenActivity" android:exported="true"
+            android:label="@string/car_screen_label"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- Galaxy Watch: the watch app says hello while open; readings go back to it. -->
+        <service android:name=".watch.WatchHello" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:path="/kiriko/hello" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

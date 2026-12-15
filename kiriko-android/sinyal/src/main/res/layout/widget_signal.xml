@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/w_quality"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.15"
+        android:textColor="#FF8A8A8E"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:text="SİNYAL" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom">
+        <TextView
+            android:id="@+id/w_dbm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textColor="#FF34C759"
+            android:textSize="34sp"
+            android:textStyle="bold"
+            android:text="—" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="6dp"
+            android:textColor="#FF8A8A8E"
+            android:textSize="12sp"
+            android:text="dBm" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="#FF00D1FF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:text="Uygulamayı aç" />
+
+    <TextView
+        android:id="@+id/w_foot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:maxLines="1"
+        android:textColor="#FF8A8A8E"
+        android:textSize="11sp" />
+</LinearLayout>

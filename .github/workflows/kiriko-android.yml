@@ -1,0 +1,39 @@
+name: Kiriko Android
+
+on:
+  push:
+    paths: [kiriko-android/**, .github/workflows/kiriko-android.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kiriko-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: APK derle
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Hataları göster
+        if: failure()
+        run: grep -E "^e: |error:|What went wrong|FAILED|Execution failed|> " "$RUNNER_TEMP/build.log" | head -120
+      - name: APK'yı adlandır
+        run: cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Kiriko.apk" && ls -la "$RUNNER_TEMP/Kiriko.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiriko-apk
+          path: ${{ runner.temp }}/Kiriko.apk
+          if-no-files-found: error

@@ -1,0 +1,4 @@
+kiriko-android/.gradle/
+kiriko-android/build/
+kiriko-android/*/build/
+kiriko-android/local.properties

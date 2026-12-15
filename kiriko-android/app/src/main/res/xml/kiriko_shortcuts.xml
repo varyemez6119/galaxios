@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="dash" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_dash">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.kiriko.obd.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="hud" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_hud">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.kiriko.hudpro.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="radar" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_radar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.kiriko.aidetect.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="sinyal" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_sinyal">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.sinyalpusula.app.MainActivity" />
+    </shortcut>
+</shortcuts>

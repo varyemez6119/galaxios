@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <!-- Ust baslik -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeTextType="uniform"
+            android:text="KİRİKO AI RADAR"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnPhoto"
+            style="@style/HeaderBtn"
+            android:text="📷" />
+
+        <TextView
+            android:id="@+id/btnRecord"
+            style="@style/HeaderBtn"
+            android:text="●"
+            android:textSize="22sp"
+            android:textColor="#FF3B3B" />
+
+        <TextView
+            android:id="@+id/btnPause"
+            style="@style/HeaderBtn"
+            android:text="⏸" />
+
+        <TextView
+            android:id="@+id/btnSwitch"
+            style="@style/HeaderBtn"
+            android:text="⟲" />
+
+        <TextView
+            android:id="@+id/btnVideo"
+            style="@style/HeaderBtn"
+            android:text="🎞" />
+
+        <TextView
+            android:id="@+id/btnSettings"
+            style="@style/HeaderBtn"
+            android:text="⚙" />
+    </LinearLayout>
+
+    <!-- Kamera karti -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/card_bg"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="6dp">
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/dot_green" />
+
+            <TextView
+                android:id="@+id/cardTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Radar Görüşü"
+                android:textColor="@color/text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/modelName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kiriko Vision"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.camera.view.PreviewView
+                android:id="@+id/preview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.kiriko.aidetect.OverlayView
+                android:id="@+id/overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <View
+                android:id="@+id/flash"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0"
+                android:background="#FFFFFF" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Istatistik karti -->
+    <com.kiriko.aidetect.StatsView
+        android:id="@+id/stats"
+        android:layout_width="match_parent"
+        android:layout_height="290dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/card_bg" />
+
+    <!-- Guven esigi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <TextView
+            android:id="@+id/confLabel"
+            android:layout_width="110dp"
+            android:layout_height="wrap_content"
+            android:text="Güven: 0.40"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/confSeek"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="70"
+            android:progress="15" />
+    </LinearLayout>
+</LinearLayout>

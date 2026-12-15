@@ -1,0 +1,7 @@
+<resources>
+    <string name="kiriko_name">Kiriko</string>
+    <string name="sc_dash">Dash</string>
+    <string name="sc_hud">HUD Pro</string>
+    <string name="sc_radar">AI Radar</string>
+    <string name="sc_sinyal">Sinyal</string>
+</resources>
