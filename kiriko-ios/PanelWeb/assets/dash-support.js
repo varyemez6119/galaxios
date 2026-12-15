@@ -669,106 +669,32 @@ export function mapEmbedUrl(provider, center, dest, mapStyle, point) {
   return center ? `${base}&q=${center}&z=16` : `${base}&q=T%C3%BCrkiye&z=6`;
 }
 
-// Map page: Google Maps embedded inside the app (keyless official embed), no other app.
-// The embed cannot be steered from outside, so it is re-centred on demand ("Konumuma dön")
-// and a destination shows Google's route from the current position inside the page.
+// Map page (iPhone): the area is handed to the native Apple Maps view, which draws itself
+// exactly over this box (search, route, "Konumum" and directions live in the native view).
 export function googleMapPage(React) {
   const h = React.createElement;
-  const recentList = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; } };
-  const remember = q => {
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...recentList().filter(x => x !== q)].slice(0, 3))); } catch {}
-  };
-  const Navigation = navigationView(React);
-  return function GoogleMapPage({lat, lng, accuracy, speed, heading, mapStyle, scale, provider = "google", setProvider}) {
-    const [navigating, setNavigating] = React.useState(false);
-    const has = Number.isFinite(lat) && Number.isFinite(lng);
-    const [center, setCenter] = React.useState(has ? `${lat.toFixed(6)},${lng.toFixed(6)}` : null);
-    const [dest, setDest] = React.useState("");
-    const [text, setText] = React.useState("");
-    const [recent, setRecent] = React.useState(recentList);
-    const [loading, setLoading] = React.useState(true);
-    React.useEffect(() => { if (!center && has) setCenter(`${lat.toFixed(6)},${lng.toFixed(6)}`); }, [has]);
-    const recenter = () => { if (has) { setCenter(`${lat.toFixed(6)},${lng.toFixed(6)}`); setLoading(true); } };
-    const [point, setPoint] = React.useState(null);     // resolved destination near the rider
-    const [searching, setSearching] = React.useState(false);
-    const inputRef = React.useRef(null);
-    const route = async q => {
-      const target = String(q || "").trim();
-      if (!target) return;
-      remember(target);
-      setRecent(recentList());
-      setText("");
-      document.activeElement?.blur?.();
-      const here = has ? `${lat.toFixed(6)},${lng.toFixed(6)}` : center;
-      setSearching(true);
-      const found = await findPlace(target, here);
-      setSearching(false);
-      setPoint(found);
-      setDest(target);
-      recenter();
-    };
-    const pointFor = provider === "yandex" ? point : null;
-    const src = mapEmbedUrl(provider, center, dest, mapStyle, pointFor)
-      .replace(/daddr=[^&]*/, m => (point && provider !== "yandex" ? `daddr=${point.lat.toFixed(6)},${point.lng.toFixed(6)}` : m));
-    const dark = mapStyle !== "Light" && mapStyle !== "Satellite";
-    const name = provider === "yandex" ? "Yandex Haritalar" : "Google Haritalar";
-    const btn = (label, onClick, color, extra = {}) => h("button", {onClick, className: "font-black uppercase tracking-widest",
-      style: {borderRadius: 12, padding: "9px 12px", fontSize: 11, color, border: `1px solid ${color}55`, background: `${color}1a`, ...extra}}, label);
-    if (navigating && point) return h(Navigation, {lat, lng, speed, heading, accuracy, target: point, mapStyle,
-      onExit: () => { setNavigating(false); recenter(); }});
-    return h("div", {style: {position: "absolute", inset: 0, background: "#0b0b0d"}},
-      h("iframe", {key: src, src, title: name, loading: "eager", referrerPolicy: "no-referrer-when-downgrade",
-        onLoad: () => setLoading(false), allowFullScreen: true,
-        style: {position: "absolute", inset: 0, width: "100%", height: "100%", border: 0,
-          filter: dark ? "invert(.92) hue-rotate(180deg) brightness(.95) contrast(.9)" : "none"}}),
-      loading && h("div", {style: {position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
-        color: "var(--color-text-secondary)", fontSize: 13, pointerEvents: "none"}}, name + " yükleniyor…"),
-      // controls (same reading scale as the other pages)
-      h("div", {style: {position: "absolute", top: 12, left: 12, right: 12, transform: `scale(${scale || 1})`, transformOrigin: "top left",
-        width: `calc(${100 / (scale || 1)}% - ${24 / (scale || 1)}px)`, maxWidth: 420, pointerEvents: "none"}},
-        h("div", {className: "card-elegant", style: {padding: 12, borderRadius: 18, background: "rgba(10,10,12,.88)", backdropFilter: "blur(8px)",
-          pointerEvents: "auto"}},
-          setProvider && h("div", {style: {display: "flex", gap: 4, marginBottom: 8, padding: 3, borderRadius: 12, background: "#111114",
-            border: "1px solid #2a2a30"}},
-            ...[["google", "Google"], ["yandex", "Yandex"]].map(([id, label]) => h("button", {key: id,
-              onClick: () => { if (id !== provider) { setProvider(id); setLoading(true); } },
-              className: "font-black uppercase tracking-widest",
-              style: {flex: 1, padding: "7px 0", borderRadius: 9, fontSize: 11,
-                color: id === provider ? "#fff" : "#8a8a8e",
-                background: id === provider ? (id === "yandex" ? "#d4241c" : "var(--color-accent-blue)") : "transparent"}}, label))),
-          h("form", {onSubmit: e => {
-              e.preventDefault();
-              // Always usable: with an empty box the button opens the keyboard instead of doing nothing.
-              if (text.trim()) route(text); else inputRef.current?.focus();
-            }, style: {display: "flex", gap: 8}},
-            h("input", {ref: inputRef, value: text, onChange: e => setText(e.target.value), placeholder: "Nereye? (adres veya yer)", enterKeyHint: "go",
-              style: {flex: 1, minWidth: 0, background: "#111114", border: "1px solid #2a2a30", borderRadius: 12, color: "#fff",
-                padding: "10px 12px", fontSize: 15, outline: "none"}}),
-            h("button", {type: "submit", disabled: searching, className: "font-black uppercase",
-              style: {borderRadius: 12, padding: "0 16px", fontSize: 12, color: "#fff", background: "var(--color-accent-orange)",
-                opacity: searching ? .6 : 1}}, searching ? "…" : "Rota")),
-          dest && h("div", {style: {display: "flex", alignItems: "center", gap: 8, marginTop: 8}},
-            h("div", {style: {flex: 1, minWidth: 0, fontSize: 12, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}},
-              h("span", {style: {color: "var(--color-accent-orange)", fontWeight: 800}}, "Hedef: "), point ? point.label : dest),
-            btn("Temizle", () => { setDest(""); setPoint(null); setLoading(true); }, "#a1a1aa", {padding: "6px 10px"})),
-          dest && !searching && (point
-            ? h("button", {onClick: () => has && setNavigating(true), className: "font-black uppercase tracking-widest",
-                style: {width: "100%", marginTop: 10, padding: "13px 0", borderRadius: 14, fontSize: 14, color: "#fff",
-                  background: has ? "#16a34a" : "#3a3a40", boxShadow: has ? "0 4px 18px rgba(22,163,74,.35)" : "none"}},
-                has ? "▶  Navigasyonu başlat" : "GPS bekleniyor…")
-            : h("div", {style: {marginTop: 8, fontSize: 12, color: "#fca5a5"}},
-                "Bu yer bulunamadı, navigasyon için daha açık bir adres yaz.")),
-          searching && h("div", {style: {marginTop: 8, fontSize: 12, color: "var(--color-text-secondary)"}}, "Hedef aranıyor…"),
-          !dest && recent.length > 0 && h("div", {style: {display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8}},
-            ...recent.map(item => h("button", {key: item, onClick: () => route(item), style: {fontSize: 12, color: "#cfd3da",
-              padding: "5px 9px", borderRadius: 999, background: "rgba(255,255,255,.06)", maxWidth: "100%", overflow: "hidden",
-              textOverflow: "ellipsis", whiteSpace: "nowrap"}}, "↻ " + item))))),
-      // bottom-right: back to my position + GPS accuracy
-      h("div", {style: {position: "absolute", right: 12, bottom: 16, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8,
-        transform: `scale(${scale || 1})`, transformOrigin: "bottom right"}},
-        has && Number.isFinite(accuracy) && h("div", {className: "font-mono font-bold", style: {fontSize: 11, color: "#fff",
-          background: "rgba(10,10,12,.85)", borderRadius: 999, padding: "4px 10px"}}, `GPS ±${Math.round(accuracy)} m`),
-        btn(has ? "◎ Konumuma dön" : "GPS bekleniyor", recenter, "#00d1ff", {background: "rgba(10,10,12,.9)", opacity: has ? 1 : .5})));
+  return function AppleMapPage() {
+    const ref = React.useRef(null);
+    React.useEffect(() => {
+      const bridge = window.webkit?.messageHandlers?.kirikoMap;
+      let last = "", raf = 0, alive = true;
+      const tick = () => {
+        if (!alive) return;
+        const el = ref.current;
+        if (el && bridge) {
+          const r = el.getBoundingClientRect();
+          const msg = {x: r.left, y: r.top, w: r.width, h: r.height, visible: r.width > 10 && r.height > 10};
+          const key = JSON.stringify(msg);
+          if (key !== last) { last = key; bridge.postMessage(msg); }
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+      return () => { alive = false; cancelAnimationFrame(raf); bridge?.postMessage({visible: false}); };
+    }, []);
+    return h("div", {ref, "data-kiriko-native-map": "1",
+      style: {position: "absolute", inset: 0, background: "#0b0b0d", display: "flex", alignItems: "center",
+        justifyContent: "center", color: "var(--color-text-secondary)", fontSize: 13}}, "Apple Haritalar yükleniyor…");
   };
 }
 

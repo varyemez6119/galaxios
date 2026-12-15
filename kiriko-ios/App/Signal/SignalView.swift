@@ -212,6 +212,15 @@ struct SignalView: View {
                         }
                         .frame(height: 280)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay(alignment: .bottomTrailing) {
+                            LocateButton {
+                                if let l = s.location {
+                                    withAnimation { region = MKCoordinateRegion(center: l.coordinate,
+                                        span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)) }
+                                }
+                            }
+                            .padding(10)
+                        }
                     }
 
                     Picker("Teknoloji", selection: $model.radioFilter) {

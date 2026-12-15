@@ -62,7 +62,9 @@ struct PanelWeb: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.defaultWebpagePreferences.allowsContentJavaScript = true
+        cfg.userContentController.add(context.coordinator, name: "kirikoMap")
         let web = WKWebView(frame: .zero, configuration: cfg)
+        context.coordinator.web = web
         web.isOpaque = false
         web.backgroundColor = .black
         web.scrollView.backgroundColor = .black
@@ -77,7 +79,31 @@ struct PanelWeb: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coord: NSObject, WKUIDelegate, WKNavigationDelegate {
+    final class Coord: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+        weak var web: WKWebView?
+        private var mapHost: UIHostingController<AppleMapPanel>?
+
+        /// Web sayfasındaki harita kutusunun yerine Apple Haritalar görünümünü tam üstüne yerleştirir.
+        func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "kirikoMap", let d = message.body as? [String: Any], let web else { return }
+            let visible = d["visible"] as? Bool ?? false
+            if !visible {
+                mapHost?.view.isHidden = true
+                return
+            }
+            func num(_ k: String) -> CGFloat { CGFloat((d[k] as? NSNumber)?.doubleValue ?? 0) }
+            let rect = CGRect(x: num("x"), y: num("y"), width: num("w"), height: num("h"))
+            if mapHost == nil {
+                let host = UIHostingController(rootView: AppleMapPanel())
+                host.view.backgroundColor = .black
+                host.view.clipsToBounds = true
+                web.addSubview(host.view)
+                mapHost = host
+            }
+            mapHost?.view.isHidden = false
+            mapHost?.view.frame = rect
+        }
+
         // Hareket/yönelim sensörü izni (yatış ve ufuk için)
         @available(iOS 15.0, *)
         func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
