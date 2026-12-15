@@ -67,6 +67,24 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
     private var lastAlt: (Double, Date)?
     private var smoothLat = 0.0, smoothLong = 0.0
     private var motionTick = 0
+    /// Yapay ufuk sıfırlama: telefonun o anki duruşu yeni "düz" kabul edilir
+    private var zeroPitch = UserDefaults.standard.double(forKey: "horizon.zeroPitch")
+    private var zeroRoll = UserDefaults.standard.double(forKey: "horizon.zeroRoll")
+    @Published var horizonZeroed = UserDefaults.standard.bool(forKey: "horizon.zeroed")
+    private var rawFlatPitch = 0.0, rawFlatRoll = 0.0
+
+    func zeroHorizon() {
+        zeroPitch = rawFlatPitch; zeroRoll = rawFlatRoll
+        horizonZeroed = true
+        let d = UserDefaults.standard
+        d.set(zeroPitch, forKey: "horizon.zeroPitch"); d.set(zeroRoll, forKey: "horizon.zeroRoll"); d.set(true, forKey: "horizon.zeroed")
+    }
+
+    func clearHorizonZero() {
+        zeroPitch = 0; zeroRoll = 0; horizonZeroed = false
+        let d = UserDefaults.standard
+        d.removeObject(forKey: "horizon.zeroPitch"); d.removeObject(forKey: "horizon.zeroRoll"); d.set(false, forKey: "horizon.zeroed")
+    }
 
     func start() {
         guard !started else { return }
@@ -144,8 +162,11 @@ final class SensorHub: NSObject, ObservableObject, CLLocationManagerDelegate {
         let pitch = asin(max(-1, min(1, g.z))) * 180 / .pi
 
         // Düz yatarken su terazisi
-        let flatPitch = atan2(g.y, -g.z) * 180 / .pi
-        let flatRoll = atan2(g.x, -g.z) * 180 / .pi
+        rawFlatPitch = atan2(g.y, -g.z) * 180 / .pi
+        rawFlatRoll = atan2(g.x, -g.z) * 180 / .pi
+        func wrap(_ a: Double) -> Double { var x = a; while x > 180 { x -= 360 }; while x < -180 { x += 360 }; return x }
+        let flatPitch = wrap(rawFlatPitch - zeroPitch)
+        let flatRoll = wrap(rawFlatRoll - zeroRoll)
 
         let ua = m.userAcceleration
         let lat = ua.x * right.0 + ua.y * right.1

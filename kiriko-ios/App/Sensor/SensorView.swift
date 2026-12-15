@@ -103,6 +103,25 @@ struct SensorView: View {
                     CompassDial(heading: s.heading).frame(height: 180)
                 }
             }
+            HStack(spacing: 10) {
+                Button { s.zeroHorizon(); UINotificationFeedbackGenerator().notificationOccurred(.success) } label: {
+                    Label("Ufku sıfırla", systemImage: "scope")
+                        .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(11)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(K.blue.opacity(0.2)))
+                        .foregroundColor(K.blue)
+                }
+                if s.horizonZeroed {
+                    Button { s.clearHorizonZero() } label: {
+                        Label("Varsayılan", systemImage: "arrow.uturn.backward")
+                            .font(.subheadline).padding(11)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(K.stat))
+                            .foregroundColor(K.muted)
+                    }
+                }
+            }
+            Text(s.horizonZeroed ? "Ufuk, telefonun sıfırlandığı andaki duruşuna göre gösteriliyor." :
+                    "Telefonu sabitlediğin konumda tutup \"Ufku sıfırla\"ya bas; o duruş 0° kabul edilir.")
+                .font(.caption2).foregroundColor(K.muted)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 StatTile(title: "Hız", value: s.speedKmh.map { Fmt.num(max(0, $0), 0) } ?? "—", unit: "km/sa", color: K.orange)
                 StatTile(title: "İrtifa (GPS)", value: s.location.map { Fmt.num($0.altitude, 0) } ?? "—", unit: "m")
