@@ -1,0 +1,29 @@
+package com.kiriko.dash;
+
+import android.content.Intent;
+import androidx.annotation.NonNull;
+import androidx.car.app.CarAppService;
+import androidx.car.app.Screen;
+import androidx.car.app.Session;
+import androidx.car.app.SessionInfo;
+import androidx.car.app.validation.HostValidator;
+
+/**
+ * Android Auto entry point. Kiriko Panel registers as a navigation-category app because
+ * only those may draw their own picture (the dashboard) on the car screen.
+ * The app is side-loaded, so it cannot rely on the Play Store host allow-list: any host
+ * may bind (the screen only shows the rider's own readings and takes no input data).
+ */
+public final class CarDashService extends CarAppService {
+    @NonNull @Override public HostValidator createHostValidator() {
+        return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+    }
+
+    @NonNull @Override public Session onCreateSession(@NonNull SessionInfo info) {
+        return new Session() {
+            @NonNull @Override public Screen onCreateScreen(@NonNull Intent intent) {
+                return new PanelCarScreen(getCarContext());
+            }
+        };
+    }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiriko Panel: orange gauge arc with a cyan needle, inside the 66dp adaptive safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- gauge track -->
+    <path android:strokeColor="#2A2A2E" android:strokeWidth="6" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,70 A26,26 0 1,1 78,70" />
+    <!-- active arc -->
+    <path android:strokeColor="#FF5F1F" android:strokeWidth="6" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,70 A26,26 0 0,1 54,34" />
+    <!-- redline -->
+    <path android:strokeColor="#FF3B30" android:strokeWidth="6" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M74.5,46 A26,26 0 0,1 78,70" />
+    <!-- needle -->
+    <path android:fillColor="#00D1FF"
+        android:pathData="M52,60 L70,40 L72.5,42.5 L56,63 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,56 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <!-- K -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M44,74 h4 v5 l5,-5 h5 l-6.5,6.5 l7,7.5 h-5.2 l-5.3,-5.8 v5.8 h-4 z" />
+</vector>

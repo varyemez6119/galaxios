@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":sensor"))
     implementation(project(":radar"))
     implementation(project(":sinyal"))
+    implementation(project(":panel"))
     implementation("androidx.core:core-ktx:1.19.1")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

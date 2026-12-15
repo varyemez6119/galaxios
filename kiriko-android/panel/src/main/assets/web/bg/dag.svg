@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Dağ yolu: serpentine pass at dusk -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0a14"/>
+      <stop offset=".5" stop-color="#2a1530"/>
+      <stop offset=".78" stop-color="#7a2e1c"/>
+      <stop offset="1" stop-color="#ff5f1f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffb27a" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ff5f1f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1120" cy="560" r="180" fill="url(#sun)"/>
+  <!-- far ridges -->
+  <path d="M0 520 L160 430 L300 500 L470 380 L640 480 L800 400 L980 470 L1150 360 L1330 460 L1480 390 L1600 440 L1600 1000 L0 1000 Z" fill="#2b1a2c" opacity=".9"/>
+  <path d="M0 620 L180 520 L340 600 L520 500 L700 600 L860 520 L1040 610 L1220 510 L1400 600 L1600 530 L1600 1000 L0 1000 Z" fill="#1a1020"/>
+  <!-- near mountain -->
+  <path d="M0 760 L240 600 L460 720 L700 590 L960 740 L1200 640 L1420 760 L1600 690 L1600 1000 L0 1000 Z" fill="#0d0910"/>
+  <!-- serpentine road -->
+  <path d="M760 1000 C 640 930, 980 880, 880 830 S 620 790, 760 750 S 1000 720, 900 690 S 760 660, 860 640"
+        fill="none" stroke="#2c2c34" stroke-width="34" stroke-linecap="round"/>
+  <path d="M760 1000 C 640 930, 980 880, 880 830 S 620 790, 760 750 S 1000 720, 900 690 S 760 660, 860 640"
+        fill="none" stroke="#ffcf9a" stroke-width="2.5" stroke-dasharray="14 14" opacity=".7"/>
+  <!-- tail light on the road -->
+  <circle cx="900" cy="690" r="6" fill="#ff3b30"/>
+  <circle cx="900" cy="690" r="18" fill="#ff3b30" opacity=".25"/>
+</svg>

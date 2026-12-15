@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Kiriko"
-include(":app", ":obd", ":hud", ":sensor", ":radar", ":sinyal")
+include(":app", ":obd", ":hud", ":sensor", ":radar", ":sinyal", ":panel")

@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CellTower
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Speed
@@ -51,7 +52,8 @@ private data class Module(
 )
 
 private val modules = listOf(
-    Module("Dash", "OBD-II göstergeler, arıza kodları, Android Auto", Icons.Filled.Speed, Orange, "com.kiriko.obd.MainActivity"),
+    Module("Kiriko Panel", "Motosiklet paneli: hız, yatış, sürüş kaydı, uydu", Icons.Filled.Dashboard, Color(0xFFBF5AF2), "com.kiriko.dash.MainActivity"),
+    Module("Kiriko OBD", "OBD-II göstergeler, arıza kodları, Android Auto", Icons.Filled.Speed, Orange, "com.kiriko.obd.MainActivity"),
     Module("HUD Pro", "Canlı kamera üstünde akıllı HUD ve AR", Icons.Filled.ViewInAr, Blue, "com.kiriko.hudpro.MainActivity"),
     Module("Sensör Pro", "Ufuk, pusula, GPS, barometre, grafik ve kayıt", Icons.Filled.Sensors, Color(0xFF34C759), "com.kiriko.sensorpro.MainActivity"),
     Module("AI Radar", "Araç / insan tespiti, sayım, plaka okuma", Icons.Filled.Radar, Color(0xFFFF2D55), "com.kiriko.aidetect.MainActivity"),
@@ -97,7 +99,7 @@ private fun Hub(onOpen: (Module) -> Unit) {
         modules.forEach { m -> ModuleCard(m) { onOpen(m) } }
         Spacer(Modifier.height(8.dp))
         Text(
-            "İpucu: Kiriko simgesine basılı tutarak Dash, HUD, Radar ve Sinyal'i doğrudan açabilirsin.",
+            "İpucu: Kiriko simgesine basılı tutarak Panel, OBD, HUD ve Radar'ı doğrudan açabilirsin.",
             color = Muted, fontSize = 12.sp
         )
     }

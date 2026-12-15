@@ -10,13 +10,15 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
+        android:name=".KirikoApp"
         android:allowBackup="true"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/kiriko_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Kiriko"
-        tools:replace="android:icon,android:roundIcon,android:label,android:theme,android:allowBackup,android:supportsRtl">
+        tools:replace="android:icon,android:roundIcon,android:label,android:theme,android:allowBackup,android:supportsRtl,android:usesCleartextTraffic">
 
         <activity
             android:name=".HubActivity"

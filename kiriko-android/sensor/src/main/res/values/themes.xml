@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Kirikosensorpro" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Koyu pencere arka planı: açılışta beyaz ekran yanıp sönmez. -->
+    <style name="Theme.Kirikosensorpro" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kiriko_background</item>
+        <item name="android:colorBackground">@color/kiriko_background</item>
+        <item name="android:colorAccent">@color/kiriko_cyan</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

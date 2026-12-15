@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: "Araç ekranı" opens the Android Auto page editor. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="car_screen" android:enabled="true"
+        android:icon="@drawable/ic_car_theme"
+        android:shortcutShortLabel="@string/car_screen_label"
+        android:shortcutLongLabel="@string/car_screen_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.kiriko.dash.repaired"
+            android:targetClass="com.kiriko.dash.car.CarScreenActivity" />
+    </shortcut>
+</shortcuts>
