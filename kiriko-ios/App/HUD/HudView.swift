@@ -114,7 +114,8 @@ struct HudView: View {
             .sheet(isPresented: $showThemes) { themeSheet }
             .sheet(isPresented: $showAdd) { addSheet(landscape: landscape) }
         }
-        .toolbar(fullscreen ? .hidden : .visible, for: .tabBar)
+        .onChange(of: fullscreen) { HudChrome.shared.hidden = $0 }
+        .onDisappear { HudChrome.shared.hidden = false; fullscreen = false }
         .statusBarHidden(fullscreen)
         .persistentSystemOverlays(fullscreen ? .hidden : .automatic)
     }

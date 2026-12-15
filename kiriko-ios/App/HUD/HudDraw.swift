@@ -8,11 +8,21 @@ enum HudDraw {
 
     static func draw(_ c: GraphicsContext, _ type: WidgetType, size: CGSize, theme t: HudTheme, data d: HudData, view: CGSize) {
         var g = c
-        g.addFilter(.shadow(color: t.primary.opacity(0.55), radius: 3))
+        let glow: CGFloat = {
+            switch t {
+            case .minimal: return 0
+            case .glass: return 0.015
+            case .sport: return 0.008
+            case .jet: return 0.02
+            case .cyberpunk, .tactical: return 0.05
+            default: return 0.03
+            }
+        }() * min(size.width, size.height)
+        if glow > 0 { g.addFilter(.shadow(color: t.primary.opacity(0.7), radius: glow)) }
         let w = size.width, h = size.height
         let lw = max(1.2, min(w, h) * 0.018) * t.lineWeight
         switch type {
-        case .frame: frame(g, w, h, t, lw)
+        case .frame: HudFrames.draw(g, w: w, h: h, theme: t, data: d)
         case .map:
             // Haritanın kendisi ayrı katmanda; burada sadece çerçeve
             let r = CGRect(x: -w / 2, y: -h / 2, width: w, height: h)

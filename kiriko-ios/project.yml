@@ -15,7 +15,11 @@ targets:
   Kiriko:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+      - path: PanelWeb
+        type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:

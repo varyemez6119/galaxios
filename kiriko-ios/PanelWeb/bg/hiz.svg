@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Hız: motion streaks rushing past (thin rectangles: a gradient on a zero-height line would not render) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050506"/>
+      <stop offset="1" stop-color="#0f1016"/>
+    </linearGradient>
+    <linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#ff5f1f" stop-opacity="0"/><stop offset=".75" stop-color="#ff5f1f"/><stop offset="1" stop-color="#ffd2b8"/></linearGradient>
+    <linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#00d1ff" stop-opacity="0"/><stop offset=".75" stop-color="#00d1ff"/><stop offset="1" stop-color="#d8f8ff"/></linearGradient>
+    <linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".55"/></linearGradient>
+    <filter id="b" x="-5%" y="-300%" width="110%" height="700%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <g transform="rotate(-14 800 500)">
+    <rect x="-200" y="139" width="1100" height="2" rx="1" fill="url(#w)"/>
+    <rect x="100" y="205" width="1200" height="10" rx="5" fill="url(#c)" filter="url(#b)"/>
+    <rect x="-100" y="278" width="800" height="3" rx="1.5" fill="url(#w)"/>
+    <rect x="300" y="350" width="1400" height="20" rx="10" fill="url(#o)" filter="url(#b)"/>
+    <rect x="300" y="357" width="1400" height="5" rx="2.5" fill="url(#o)"/>
+    <rect x="-200" y="429" width="1200" height="2" rx="1" fill="url(#w)"/>
+    <rect x="0" y="493" width="1500" height="14" rx="7" fill="url(#c)" filter="url(#b)"/>
+    <rect x="0" y="498" width="1500" height="4" rx="2" fill="url(#c)"/>
+    <rect x="400" y="579" width="800" height="2" rx="1" fill="url(#w)"/>
+    <rect x="-300" y="645" width="1600" height="10" rx="5" fill="url(#o)" filter="url(#b)"/>
+    <rect x="200" y="718" width="700" height="3" rx="1.5" fill="url(#w)"/>
+    <rect x="500" y="797" width="1300" height="6" rx="3" fill="url(#c)"/>
+    <rect x="-100" y="869" width="900" height="2" rx="1" fill="url(#w)"/>
+  </g>
+</svg>
