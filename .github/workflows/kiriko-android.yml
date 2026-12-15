@@ -29,9 +29,12 @@ jobs:
           ./gradlew --no-daemon --stacktrace :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: Hataları göster
         if: failure()
-        run: grep -E "^e: |error:|What went wrong|FAILED|Execution failed|> " "$RUNNER_TEMP/build.log" | head -120
+        run: |
+          grep -E "^e: |error:|What went wrong|FAILED|Execution failed|> " "$RUNNER_TEMP/build.log" | head -150
       - name: APK'yı adlandır
-        run: cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Kiriko.apk" && ls -la "$RUNNER_TEMP/Kiriko.apk"
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Kiriko.apk"
+          ls -la "$RUNNER_TEMP/Kiriko.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: Kiriko-apk
