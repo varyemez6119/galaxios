@@ -57,7 +57,7 @@ private val modules = listOf(
     Module("HUD Pro", "Canlı kamera üstünde akıllı HUD ve AR", Icons.Filled.ViewInAr, Blue, "com.kiriko.hudpro.MainActivity"),
     Module("Sensör Pro", "Ufuk, pusula, GPS, barometre, grafik ve kayıt", Icons.Filled.Sensors, Color(0xFF34C759), "com.kiriko.sensorpro.MainActivity"),
     Module("AI Radar", "Araç / insan tespiti, sayım, plaka okuma", Icons.Filled.Radar, Color(0xFFFF2D55), "com.kiriko.aidetect.MainActivity"),
-    Module("Sinyal Pusulası", "Bağlı baz istasyonu, sinyal ve kule haritası", Icons.Filled.CellTower, Color(0xFFFFCC00), "com.sinyalpusula.app.MainActivity"),
+    Module("Sinyal Pusulası", "En yakın kule, sinyal gücü ve kule haritası", Icons.Filled.CellTower, Color(0xFFFFCC00), "com.sinyalpusula.app.kiriko.KirikoSignalActivity"),
 )
 
 /** Kiriko ana ekranı: 5 uygulama tek yerde (iPhone sürümündeki sekmelerin Android karşılığı). */

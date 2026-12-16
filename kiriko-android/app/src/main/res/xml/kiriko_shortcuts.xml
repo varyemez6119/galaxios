@@ -13,6 +13,6 @@
         <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.kiriko.dash.MainActivity" />
     </shortcut>
     <shortcut android:shortcutId="sinyal" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_sinyal">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.sinyalpusula.app.MainActivity" />
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.kiriko.app" android:targetClass="com.sinyalpusula.app.kiriko.KirikoSignalActivity" />
     </shortcut>
 </shortcuts>
