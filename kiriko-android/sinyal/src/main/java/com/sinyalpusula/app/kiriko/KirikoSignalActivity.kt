@@ -68,7 +68,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.XYTileSource
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -466,18 +468,32 @@ private fun dotIcon(ctx: Context, color: Int, ring: Int): BitmapDrawable {
     return BitmapDrawable(ctx.resources, bmp)
 }
 
+private fun darkFilter(): ColorMatrixColorFilter {
+    // önce gri tona çevir, sonra ters çevir, sonra hafif mavi-koyu ton
+    val gray = ColorMatrix().apply { setSaturation(0f) }
+    val invert = ColorMatrix(floatArrayOf(
+        -1f, 0f, 0f, 0f, 255f,
+        0f, -1f, 0f, 0f, 255f,
+        0f, 0f, -1f, 0f, 255f,
+        0f, 0f, 0f, 1f, 0f))
+    val dim = ColorMatrix(floatArrayOf(
+        0.75f, 0f, 0f, 0f, -8f,
+        0f, 0.78f, 0f, 0f, -6f,
+        0f, 0f, 0.85f, 0f, 0f,
+        0f, 0f, 0f, 1f, 0f))
+    gray.postConcat(invert); gray.postConcat(dim)
+    return ColorMatrixColorFilter(gray)
+}
+
 @SuppressLint("ClickableViewAccessibility")
 @Composable
 private fun TowerMapView(towers: List<Tower>, location: Location?, nearestColor: Color, recenter: Int) {
     val ctx = LocalContext.current
-    val dark = remember {
-        XYTileSource("CartoDark", 0, 19, 256, ".png", arrayOf(
-            "https://a.basemaps.cartocdn.com/dark_all/", "https://b.basemaps.cartocdn.com/dark_all/",
-            "https://c.basemaps.cartocdn.com/dark_all/"), "© OpenStreetMap © CARTO")
-    }
     val map = remember {
         MapView(ctx).apply {
-            setTileSource(dark)
+            setTileSource(TileSourceFactory.MAPNIK)
+            // OpenStreetMap haritasını koyu temaya çevir (anahtar gerektirmez)
+            overlayManager.tilesOverlay.setColorFilter(darkFilter())
             setMultiTouchControls(true)
             zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER)
             controller.setZoom(14.0)
@@ -505,7 +521,7 @@ private fun TowerMapView(towers: List<Tower>, location: Location?, nearestColor:
     val otherIcon = remember { dotIcon(ctx, android.graphics.Color.WHITE, android.graphics.Color.DKGRAY) }
     AndroidView({ map }, Modifier.fillMaxSize()) { m ->
         m.overlays.removeAll { it is Marker }
-        towers.forEachIndexed { i, t ->
+        towers.take(40).withIndex().reversed().forEach { (i, t) ->
             m.overlays.add(Marker(m).apply {
                 position = GeoPoint(t.lat, t.lon)
                 icon = if (i == 0) nearestIcon else otherIcon
