@@ -171,6 +171,7 @@ private fun SignalScreen(openAdvanced: () -> Unit) {
     var lastFetch by remember { mutableStateOf<Location?>(null) }
     var heading by remember { mutableFloatStateOf(0f) }
     var tech by remember { mutableStateOf("—") }
+    var simOp by remember { mutableStateOf("") }
     var path by remember { mutableStateOf("—") }
     var serving by remember { mutableStateOf<CellRecord?>(null) }
     var showKey by remember { mutableStateOf(false) }
@@ -268,6 +269,23 @@ private fun SignalScreen(openAdvanced: () -> Unit) {
         val reader = CellReader(ctx)
         while (true) {
             serving = runCatching { reader.read().firstOrNull { it.isServing } }.getOrNull()
+            val tm = ctx.getSystemService(TelephonyManager::class.java)
+            simOp = runCatching { tm.networkOperatorName ?: "" }.getOrDefault("")
+            if (tech == "—" || tech == "Şebeke yok") {
+                val nt = runCatching {
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED)
+                        tm.dataNetworkType else TelephonyManager.NETWORK_TYPE_UNKNOWN
+                }.getOrDefault(TelephonyManager.NETWORK_TYPE_UNKNOWN)
+                val guess = when (nt) {
+                    TelephonyManager.NETWORK_TYPE_NR -> "5G"
+                    TelephonyManager.NETWORK_TYPE_LTE -> "4G / LTE"
+                    TelephonyManager.NETWORK_TYPE_HSPAP, TelephonyManager.NETWORK_TYPE_HSPA,
+                    TelephonyManager.NETWORK_TYPE_HSDPA, TelephonyManager.NETWORK_TYPE_UMTS -> "3G"
+                    TelephonyManager.NETWORK_TYPE_EDGE, TelephonyManager.NETWORK_TYPE_GPRS -> "2G"
+                    else -> serving?.tech?.let { t -> when (t) { "NR", "5G NR" -> "5G"; "LTE" -> "4G / LTE"; "WCDMA", "UMTS" -> "3G"; "GSM" -> "2G"; else -> t } }
+                }
+                if (guess != null) tech = guess
+            }
             delay(3000)
         }
     }
@@ -296,8 +314,8 @@ private fun SignalScreen(openAdvanced: () -> Unit) {
         ) {
             Segmented(OPS.map { it.name }, OPS.indexOfFirst { it.mnc == mnc }) { mnc = OPS[it].mnc }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile("Şebeke", tech, Blue, Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile("Şebeke", if (simOp.isNotBlank() && tech != "—") "$tech · $simOp" else tech, Blue, Modifier.weight(1f))
                 StatTile("Veri", path, Color.White, Modifier.weight(1f))
             }
 
@@ -417,22 +435,26 @@ private fun Pointer(t: Tower?, heading: Float, op: Op, loading: Boolean) {
         if (t != null) {
             val target = t.bearing - heading
             val angle by animateFloatAsState(target, label = "ok")
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(Modifier.size(110.dp).border(2.dp, BorderC, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Navigation, null, tint = op.color, modifier = Modifier.size(64.dp).rotate(angle))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(64.dp).border(2.dp, BorderC, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Navigation, null, tint = op.color, modifier = Modifier.size(38.dp).rotate(angle))
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("En yakın ${op.name} kulesi", color = Muted, fontSize = 12.sp)
-                    Text(fmtDist(t.distance), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                    Text("${t.bearing.roundToInt()}° · ${dirName(t.bearing)} · ${radioLabel(t.radio)}", color = Color.White, fontSize = 15.sp)
-                    Text("Telefonu düz tut; ok kuleyi gösterir.", color = Muted, fontSize = 11.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    Text("En yakın ${op.name} kulesi", color = Muted, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(fmtDist(t.distance), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(10.dp))
+                        Text("${t.bearing.roundToInt()}° · ${dirName(t.bearing)} · ${radioLabel(t.radio)}",
+                            color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+                    }
+                    Text("Telefonu düz tut, ok kuleyi gösterir.", color = Muted, fontSize = 10.sp)
                 }
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Filled.Navigation, null, tint = Muted, modifier = Modifier.size(36.dp))
+                Icon(Icons.Filled.Navigation, null, tint = Muted, modifier = Modifier.size(28.dp))
                 Text(if (loading) "Kuleler aranıyor…" else "Kule bulunduğunda ok burada yönü gösterir.",
-                    color = Muted, fontSize = 15.sp)
+                    color = Muted, fontSize = 13.sp)
             }
         }
     }
@@ -548,10 +570,11 @@ private fun KCard(tint: Color? = null, padding: androidx.compose.ui.unit.Dp = 12
 
 @Composable
 private fun StatTile(title: String, value: String, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(StatC).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Muted, fontSize = 12.sp, maxLines = 1)
-        Text(value, color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(StatC).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(title, color = Muted, fontSize = 11.sp, maxLines = 1)
+        Text(value, color = color, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
